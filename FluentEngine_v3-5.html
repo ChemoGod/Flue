@@ -1,0 +1,2974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>FluentEngine — Advanced English Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg-base:#080a0f;--bg-surface:#0d1117;--bg-elevated:#131820;--bg-hover:#1a2030;--bg-card:#0f1520;
+  --amber:#d4a843;--amber-bright:#f0c060;--amber-mid:#c8963a;--amber-dim:#5c3e14;--amber-glow:rgba(212,168,67,0.10);--amber-glow2:rgba(240,192,96,0.06);
+  --green:#4ecb8a;--green-dim:#1e5c3a;--red:#e05c5c;--red-dim:#6b2020;
+  --blue:#5b9bd5;--blue-dim:rgba(91,155,213,0.2);
+  --purple:#a07cf0;--purple-dim:#3a2060;--purple-glow:rgba(160,124,240,0.08);
+  --teal:#40c9d4;--teal-dim:rgba(64,201,212,0.15);
+  --text-primary:#f0eee8;--text-secondary:#8e8c85;--text-muted:#4a4840;
+  --border-subtle:#1c2030;--border-mid:#252d40;--border-accent:var(--amber-dim);
+  --font-display:'Playfair Display',Georgia,serif;
+  --font-mono:'JetBrains Mono','Courier New',monospace;
+  --font-body:'Inter',system-ui,sans-serif;
+  --sidebar-w:270px;--r-sm:4px;--r-md:8px;--r-lg:14px;--r-xl:20px;
+  --t-fast:120ms ease;--t-mid:220ms ease;--t-slow:380ms cubic-bezier(0.4,0,0.2,1);
+  --shadow-card:0 4px 24px rgba(0,0,0,0.5);
+  --shadow-glow:0 0 30px rgba(212,168,67,0.08);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth}
+body{
+  font-family:var(--font-body);background:var(--bg-base);color:var(--text-primary);
+  line-height:1.6;min-height:100vh;overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 10% 0%, rgba(212,168,67,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 90% 100%, rgba(160,124,240,0.04) 0%, transparent 60%);
+}
+
+/* ── SPLASH ─────────────────────────────── */
+.splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:var(--bg-base);transition:opacity 0.5s ease}
+.splash.fade-out{opacity:0;pointer-events:none}
+.splash-inner{text-align:center;animation:splash-rise 0.6s ease}
+@keyframes splash-rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.logo-mark{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:72px;height:72px;
+  background:linear-gradient(135deg,rgba(212,168,67,0.15),rgba(212,168,67,0.05));
+  border:1.5px solid var(--amber-mid);border-radius:var(--r-md);
+  font-family:var(--font-mono);font-size:1.5rem;font-weight:600;
+  color:var(--amber-bright);letter-spacing:0.05em;
+  box-shadow:0 0 40px rgba(212,168,67,0.12),inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.logo-sm{width:38px;height:38px;font-size:0.85rem;flex-shrink:0}
+.splash-logo{margin-bottom:1.75rem}
+.splash-title{font-family:var(--font-display);font-size:2.8rem;font-weight:800;color:var(--text-primary);letter-spacing:-0.03em;margin-bottom:0.4rem;background:linear-gradient(135deg,#fff,var(--amber-bright));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.splash-sub{font-family:var(--font-mono);font-size:0.72rem;color:var(--text-secondary);letter-spacing:0.25em;text-transform:uppercase;margin-bottom:2.5rem}
+.splash-loader{width:200px;height:2px;background:var(--border-mid);border-radius:2px;margin:0 auto;overflow:hidden}
+.loader-bar{height:100%;background:linear-gradient(90deg,var(--amber-dim),var(--amber-bright),var(--amber-dim));background-size:200% 100%;animation:loader-anim 1.6s ease-out forwards}
+@keyframes loader-anim{from{width:0;background-position:100%}to{width:100%;background-position:0%}}
+
+/* ── LAYOUT ─────────────────────────────── */
+.app-shell{display:grid;grid-template-columns:var(--sidebar-w) 1fr;min-height:100vh;position:relative;z-index:1}
+.sidebar{
+  position:sticky;top:0;height:100vh;
+  display:flex;flex-direction:column;
+  background:var(--bg-surface);
+  border-right:1px solid var(--border-subtle);
+  padding:1.5rem 0;overflow-y:auto;
+}
+.sidebar::after{content:'';position:absolute;top:0;right:0;bottom:0;width:1px;background:linear-gradient(180deg,transparent,var(--amber-dim) 30%,var(--amber-dim) 70%,transparent);opacity:0.3}
+
+/* ── SIDEBAR BRAND ── */
+.sidebar-brand{display:flex;align-items:center;gap:0.85rem;padding:0 1.25rem 1.5rem;border-bottom:1px solid var(--border-subtle);margin-bottom:0.75rem}
+.brand-text{font-family:var(--font-display);font-size:1.15rem;font-weight:700;color:var(--text-primary)}
+.brand-version{font-family:var(--font-mono);font-size:0.6rem;color:var(--amber-mid);letter-spacing:0.1em;margin-left:auto;border:1px solid var(--amber-dim);padding:0.1rem 0.35rem;border-radius:var(--r-sm)}
+
+/* ── NAV ── */
+.module-nav{padding:0 0.75rem;flex:1}
+.nav-section-label{font-family:var(--font-mono);font-size:0.6rem;color:var(--text-muted);letter-spacing:0.25em;text-transform:uppercase;padding:0.85rem 0.65rem 0.5rem}
+.nav-link{
+  display:flex;align-items:center;gap:0.7rem;padding:0.7rem 0.85rem;
+  border-radius:var(--r-md);text-decoration:none;color:var(--text-secondary);
+  font-size:0.875rem;font-weight:500;transition:all var(--t-fast);
+  border:1px solid transparent;margin-bottom:0.2rem;cursor:pointer;
+}
+.nav-link:hover{background:var(--bg-hover);color:var(--text-primary);border-color:var(--border-subtle)}
+.nav-link.nav-active{background:var(--amber-glow);color:var(--amber-bright);border-color:var(--amber-dim);box-shadow:inset 3px 0 0 var(--amber)}
+.nav-icon{font-size:1.05rem;width:20px;text-align:center}
+.nav-label{flex:1}
+.nav-badge{font-family:var(--font-mono);font-size:0.58rem;color:var(--text-muted);letter-spacing:0.08em;padding:0.1rem 0.35rem;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--r-sm)}
+.nav-active .nav-badge{color:var(--amber-mid);border-color:var(--amber-dim);background:rgba(212,168,67,0.08)}
+.nav-new-badge{font-family:var(--font-mono);font-size:0.55rem;color:var(--teal);border:1px solid var(--teal-dim);padding:0.1rem 0.3rem;border-radius:var(--r-sm);background:rgba(64,201,212,0.08)}
+
+/* ── PROGRESS WIDGET ── */
+.sidebar-section{padding:0 1rem;margin-top:0.5rem}
+.progress-summary{
+  background:var(--bg-elevated);border-radius:var(--r-lg);padding:0.85rem;
+  border:1px solid var(--border-subtle);
+  box-shadow:var(--shadow-card);
+}
+.prog-title{font-family:var(--font-mono);font-size:0.6rem;color:var(--amber-mid);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:0.75rem;display:flex;align-items:center;gap:0.4rem}
+.prog-title::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--amber)}
+.prog-row{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:0.72rem;color:var(--text-secondary);padding:0.25rem 0;border-bottom:1px solid var(--border-subtle)}
+.prog-row:last-child{border-bottom:none;padding-bottom:0}
+.prog-row span:first-child{color:var(--text-muted)}
+.prog-row span:last-child{color:var(--amber-bright);font-weight:600}
+.prog-bar-mini{height:3px;background:var(--border-mid);border-radius:3px;margin-top:0.2rem;overflow:hidden}
+.prog-bar-mini-fill{height:100%;background:linear-gradient(90deg,var(--amber-dim),var(--amber));border-radius:3px;transition:width 0.5s ease}
+
+/* ── SIDEBAR FOOTER ── */
+.sidebar-footer{padding:1rem 1.25rem 0;margin-top:auto;border-top:1px solid var(--border-subtle)}
+.speech-status{display:flex;align-items:center;gap:0.5rem;font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);margin-bottom:0.4rem}
+.status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;transition:all var(--t-mid)}
+.dot-idle{background:var(--text-muted)}.dot-speaking{background:var(--amber-bright);box-shadow:0 0 8px var(--amber-mid);animation:p-amber 1.2s infinite}
+.dot-listening{background:var(--green);box-shadow:0 0 8px var(--green-dim);animation:p-green 0.8s infinite}
+.dot-ai{background:var(--purple);box-shadow:0 0 8px var(--purple-dim);animation:p-amber 0.9s infinite}
+@keyframes p-amber{0%,100%{opacity:1}50%{opacity:0.4}}@keyframes p-green{0%,100%{opacity:1}50%{opacity:0.3}}
+.voice-info{font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted);margin-bottom:0.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.voice-name{color:var(--text-secondary)}
+
+/* ── MAIN ── */
+.main-content{position:relative;display:flex;flex-direction:column;overflow-y:auto;min-height:100vh}
+.module-container{flex:1;padding:2.75rem 3.25rem;max-width:960px;width:100%;animation:mod-in 0.3s ease}
+@keyframes mod-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── MODULE HEADER ── */
+.module-header{margin-bottom:2.25rem}
+.module-breadcrumb{display:flex;align-items:center;gap:0.5rem;font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);margin-bottom:0.75rem}
+.module-breadcrumb span{color:var(--amber-mid)}
+.module-badge{
+  display:inline-flex;align-items:center;gap:0.35rem;
+  font-family:var(--font-mono);font-size:0.62rem;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--amber-mid);border:1px solid var(--amber-dim);padding:0.22rem 0.65rem;
+  border-radius:var(--r-sm);margin-bottom:0.85rem;
+  background:rgba(212,168,67,0.06);
+}
+.module-title{
+  font-family:var(--font-display);font-size:2.1rem;font-weight:800;
+  color:var(--text-primary);letter-spacing:-0.03em;line-height:1.2;margin-bottom:0.6rem;
+}
+.module-desc{color:var(--text-secondary);font-size:0.9rem;max-width:620px;line-height:1.65}
+.ai-badge{
+  display:inline-flex;align-items:center;gap:0.3rem;
+  font-family:var(--font-mono);font-size:0.58rem;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--purple);border:1px solid var(--purple-dim);padding:0.15rem 0.55rem;
+  border-radius:var(--r-sm);margin-left:0.6rem;vertical-align:middle;
+  background:var(--purple-glow);
+}
+
+/* ── PROGRESS BAR ── */
+.progress-bar-wrap{display:flex;align-items:center;gap:1rem;margin-bottom:2rem}
+.progress-bar-track{flex:1;height:5px;background:var(--border-mid);border-radius:5px;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--amber-dim),var(--amber-bright));border-radius:5px;transition:width 0.5s ease;box-shadow:0 0 8px rgba(212,168,67,0.3)}
+.progress-label{font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);white-space:nowrap}
+.streak-badge{font-family:var(--font-mono);font-size:0.68rem;color:var(--amber);background:var(--amber-glow);border:1px solid var(--amber-dim);padding:0.15rem 0.5rem;border-radius:var(--r-sm)}
+
+/* ── CARDS ── */
+.phrase-card{
+  background:var(--bg-card);border:1px solid var(--border-mid);
+  border-radius:var(--r-xl);padding:1.85rem 2.1rem;margin-bottom:1.35rem;
+  position:relative;overflow:hidden;box-shadow:var(--shadow-card);
+}
+.phrase-card::before{
+  content:'';position:absolute;top:0;left:0;width:3px;height:100%;
+  background:linear-gradient(180deg,var(--amber-bright),var(--amber-dim),transparent);
+}
+.phrase-meta{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.1rem}
+.badge{
+  display:inline-block;font-family:var(--font-mono);font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;
+  padding:0.2rem 0.6rem;border-radius:var(--r-sm);background:var(--bg-elevated);
+  color:var(--text-secondary);border:1px solid var(--border-mid);
+}
+.badge-level{color:var(--amber-bright);border-color:var(--amber-dim);background:rgba(212,168,67,0.06)}
+.badge-type{color:var(--blue);border-color:var(--blue-dim);background:rgba(91,155,213,0.06)}
+.badge-teal{color:var(--teal);border-color:var(--teal-dim);background:rgba(64,201,212,0.06)}
+.phrase-text{
+  font-size:1.2rem;font-weight:500;color:var(--text-primary);line-height:1.75;
+  margin-bottom:1.1rem;letter-spacing:0.01em;
+}
+.phonetic-focus{font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted)}
+.phonetic-label{color:var(--text-muted);margin-right:0.4rem}
+.phonetic-word{color:var(--amber-mid)}
+
+/* ── TIP BOX ── */
+.tip-box{
+  display:flex;gap:0.85rem;align-items:flex-start;
+  background:rgba(212,168,67,0.05);border:1px solid var(--amber-dim);
+  border-radius:var(--r-lg);padding:1rem 1.25rem;margin-bottom:1.35rem;
+  font-size:0.875rem;color:var(--text-secondary);animation:fade-in 0.3s ease;
+}
+.tip-icon{font-size:1.1rem;flex-shrink:0;margin-top:0.05rem}
+
+/* ── AI PANEL ── */
+.ai-panel{
+  background:rgba(160,124,240,0.04);border:1px solid var(--purple-dim);
+  border-radius:var(--r-xl);padding:1.35rem 1.6rem;margin-bottom:1.35rem;
+  animation:slide-up 0.3s ease;box-shadow:0 4px 20px rgba(160,124,240,0.06);
+}
+.ai-panel-header{
+  display:flex;align-items:center;gap:0.5rem;
+  font-family:var(--font-mono);font-size:0.68rem;color:var(--purple);
+  text-transform:uppercase;letter-spacing:0.18em;margin-bottom:1rem;
+  padding-bottom:0.75rem;border-bottom:1px solid var(--purple-dim);
+}
+.ai-panel-header-icon{font-size:0.9rem}
+.ai-section{margin-bottom:0.85rem}
+.ai-section:last-child{margin-bottom:0}
+.ai-section-title{font-family:var(--font-mono);font-size:0.62rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.18em;margin-bottom:0.4rem;display:flex;align-items:center;gap:0.3rem}
+.ai-section-body{
+  font-size:0.9rem;color:var(--text-primary);line-height:1.65;
+  background:var(--bg-elevated);border-radius:var(--r-md);
+  padding:0.8rem 1rem;border:1px solid var(--border-subtle);
+}
+.ai-loading{display:flex;align-items:center;gap:0.65rem;color:var(--purple);font-family:var(--font-mono);font-size:0.78rem;padding:0.5rem 0}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;gap:0.5rem;padding:0.7rem 1.35rem;
+  border-radius:var(--r-md);border:1px solid transparent;
+  font-family:var(--font-mono);font-size:0.78rem;font-weight:500;letter-spacing:0.04em;
+  cursor:pointer;transition:all var(--t-fast);white-space:nowrap;user-select:none;
+  position:relative;overflow:hidden;
+}
+.btn::after{content:'';position:absolute;inset:0;opacity:0;transition:opacity var(--t-fast);background:rgba(255,255,255,0.04)}
+.btn:hover::after{opacity:1}
+.btn:disabled{opacity:0.32;cursor:not-allowed;pointer-events:none}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:linear-gradient(135deg,var(--amber-dim),rgba(92,62,20,0.8));color:var(--amber-bright);border-color:var(--amber-dim);box-shadow:0 2px 12px rgba(212,168,67,0.15)}
+.btn-primary:hover:not(:disabled){background:linear-gradient(135deg,rgba(92,62,20,0.9),var(--amber-dim));border-color:var(--amber-mid);box-shadow:0 4px 18px rgba(212,168,67,0.25)}
+.btn-record{background:rgba(224,92,92,0.08);color:var(--red);border-color:var(--red-dim)}
+.btn-record:hover:not(:disabled){background:rgba(224,92,92,0.15);border-color:var(--red)}
+.btn-recording{background:rgba(224,92,92,0.18)!important;border-color:var(--red)!important;animation:rec-pulse 1s infinite}
+@keyframes rec-pulse{0%,100%{box-shadow:0 0 0 0 rgba(224,92,92,0.4)}50%{box-shadow:0 0 0 6px rgba(224,92,92,0)}}
+.btn-success{background:rgba(78,203,138,0.08);color:var(--green);border-color:var(--green-dim)}
+.btn-success:hover:not(:disabled){background:rgba(78,203,138,0.15);border-color:var(--green)}
+.btn-secondary{background:var(--bg-elevated);color:var(--text-secondary);border-color:var(--border-mid)}
+.btn-secondary:hover:not(:disabled){background:var(--bg-hover);color:var(--text-primary);border-color:var(--border-mid)}
+.btn-ghost{background:transparent;color:var(--text-muted);border-color:var(--border-subtle)}
+.btn-ghost:hover:not(:disabled){background:var(--bg-hover);color:var(--text-secondary)}
+.btn-ai{background:rgba(160,124,240,0.08);color:var(--purple);border-color:var(--purple-dim)}
+.btn-ai:hover:not(:disabled){background:rgba(160,124,240,0.15);border-color:var(--purple)}
+.btn-teal{background:rgba(64,201,212,0.08);color:var(--teal);border-color:var(--teal-dim)}
+.btn-teal:hover:not(:disabled){background:rgba(64,201,212,0.15)}
+.btn-sm{padding:0.42rem 0.85rem;font-size:0.72rem}
+.btn-lg{padding:0.9rem 1.75rem;font-size:0.85rem}
+.btn-icon{font-size:0.95em}
+.record-dot{display:inline-block}
+.btn-recording .record-dot{animation:blink 0.7s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+
+/* ── CONTROLS ROW ── */
+.controls-row{display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1.35rem}
+
+/* ── LISTENING INDICATOR ── */
+.listening-indicator{
+  display:flex;align-items:center;gap:0.85rem;
+  padding:0.85rem 1.1rem;
+  background:rgba(78,203,138,0.05);border:1px solid var(--green-dim);
+  border-radius:var(--r-lg);font-family:var(--font-mono);font-size:0.78rem;
+  color:var(--green);margin-bottom:1rem;animation:fade-in 0.2s ease;
+}
+.pulse-ring{
+  width:28px;height:28px;border-radius:50%;
+  background:rgba(78,203,138,0.1);border:2px solid var(--green);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  animation:pulse-expand 1.2s infinite;
+}
+.pulse-ring::before{content:'';display:block;width:10px;height:10px;border-radius:50%;background:var(--green)}
+@keyframes pulse-expand{0%,100%{box-shadow:0 0 0 0 rgba(78,203,138,0.4)}50%{box-shadow:0 0 0 8px rgba(78,203,138,0)}}
+.interim-text{color:var(--text-secondary);font-style:italic;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ── WAVEFORM VISUAL ── */
+.waveform-bars{display:flex;align-items:center;gap:2px;height:24px;flex-shrink:0}
+.wave-bar{width:3px;border-radius:3px;background:var(--green);animation:wave-anim 0.8s infinite}
+.wave-bar:nth-child(1){animation-delay:0s;height:40%}
+.wave-bar:nth-child(2){animation-delay:0.1s;height:80%}
+.wave-bar:nth-child(3){animation-delay:0.2s;height:60%}
+.wave-bar:nth-child(4){animation-delay:0.3s;height:100%}
+.wave-bar:nth-child(5){animation-delay:0.2s;height:70%}
+.wave-bar:nth-child(6){animation-delay:0.1s;height:50%}
+.wave-bar:nth-child(7){animation-delay:0s;height:30%}
+@keyframes wave-anim{0%,100%{transform:scaleY(1)}50%{transform:scaleY(0.3)}}
+
+/* ── RESULT PANEL ── */
+.result-panel{
+  background:var(--bg-card);border:1px solid var(--border-mid);
+  border-radius:var(--r-xl);padding:1.85rem 2.1rem;
+  animation:slide-up 0.3s ease;box-shadow:var(--shadow-card);
+}
+@keyframes slide-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.result-header{display:flex;gap:1.75rem;align-items:flex-start;margin-bottom:1.75rem}
+.score-circle{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:96px;height:96px;border-radius:50%;border:3px solid var(--border-mid);
+  flex-shrink:0;transition:all 0.4s ease;
+}
+.score-excellent{border-color:var(--green);background:rgba(78,203,138,0.08);box-shadow:0 0 20px rgba(78,203,138,0.15)}
+.score-good{border-color:var(--amber);background:var(--amber-glow);box-shadow:0 0 20px rgba(212,168,67,0.12)}
+.score-fair{border-color:#d4a843;background:rgba(212,168,67,0.06)}
+.score-poor{border-color:var(--red);background:rgba(224,92,92,0.08)}
+.score-value{font-family:var(--font-mono);font-size:1.9rem;font-weight:600;color:var(--text-primary);line-height:1}
+.score-unit{font-family:var(--font-mono);font-size:0.6rem;color:var(--text-muted);margin-top:0.15rem}
+.result-stats{display:flex;gap:1.75rem;flex-wrap:wrap;align-items:center}
+.stat{display:flex;flex-direction:column;align-items:center;gap:0.1rem}
+.stat-val{font-family:var(--font-mono);font-size:1.35rem;font-weight:700;color:var(--text-primary)}
+.stat-val.ok{color:var(--green)}.stat-val.err{color:var(--red)}.stat-val.warn{color:var(--amber)}
+.stat-key{font-family:var(--font-mono);font-size:0.6rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em}
+.diff-container{margin-bottom:1.75rem}
+.diff-label{font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.18em;margin-bottom:0.7rem}
+.diff-output{
+  background:var(--bg-elevated);border:1px solid var(--border-subtle);
+  border-radius:var(--r-lg);padding:1.1rem 1.35rem;line-height:2.4;font-size:1.05rem;
+}
+.diff-token{display:inline-block;padding:0.1rem 0.4rem;border-radius:var(--r-sm);cursor:default;transition:background var(--t-fast)}
+.tok-ok{color:var(--green)}.tok-miss{color:var(--red);background:rgba(224,92,92,0.12);text-decoration:line-through}
+.tok-extra{color:var(--amber);background:rgba(212,168,67,0.1);font-style:italic}.tok-wrong{color:var(--red);background:rgba(224,92,92,0.12)}
+.result-actions{display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1.35rem}
+
+/* ── NUANCE SPECIFIC ── */
+.exercise-prompt{font-size:1rem;color:var(--text-secondary);margin-bottom:1.35rem;font-style:italic;line-height:1.65}
+.sentence-display{font-size:1.1rem;color:var(--text-primary);line-height:1.9;margin-bottom:1.35rem}
+.gap-placeholder{
+  display:inline-block;border-bottom:2px solid var(--amber-mid);
+  color:var(--amber-bright);min-width:130px;margin:0 0.3rem;
+  font-family:var(--font-mono);font-size:0.88em;padding:0 0.2rem;
+}
+.options-grid{display:flex;flex-wrap:wrap;gap:0.65rem}
+.option-btn{
+  padding:0.6rem 1.1rem;background:var(--bg-elevated);border:1px solid var(--border-mid);
+  border-radius:var(--r-md);color:var(--text-secondary);font-family:var(--font-mono);
+  font-size:0.8rem;cursor:pointer;transition:all var(--t-fast);
+}
+.option-btn:hover:not(:disabled){background:var(--bg-hover);border-color:var(--amber-dim);color:var(--text-primary)}
+.opt-correct{background:rgba(78,203,138,0.1)!important;border-color:var(--green-dim)!important;color:var(--green)!important}
+.opt-wrong{background:rgba(224,92,92,0.1)!important;border-color:var(--red-dim)!important;color:var(--red)!important}
+.original-box{
+  background:var(--bg-elevated);border-left:3px solid var(--amber-dim);
+  border-radius:0 var(--r-md) var(--r-md) 0;
+  padding:0.85rem 1.1rem;margin-bottom:0.85rem;
+  font-size:1rem;color:var(--text-secondary);font-style:italic;line-height:1.65;
+}
+.rephrase-input{
+  width:100%;background:var(--bg-elevated);border:1px solid var(--border-mid);
+  border-radius:var(--r-lg);color:var(--text-primary);font-family:var(--font-body);
+  font-size:0.95rem;padding:0.9rem 1.1rem;resize:vertical;outline:none;
+  transition:border-color var(--t-fast);margin-bottom:0.85rem;min-height:90px;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,0.2);
+}
+.rephrase-input:focus{border-color:var(--amber-mid);box-shadow:inset 0 2px 8px rgba(0,0,0,0.2),0 0 0 3px rgba(212,168,67,0.08)}
+.rephrase-input::placeholder{color:var(--text-muted)}
+.feedback-badge{
+  font-family:var(--font-mono);font-size:1rem;font-weight:600;
+  padding:0.55rem 1.1rem;border-radius:var(--r-md);margin-bottom:1.35rem;display:inline-block;
+}
+.feedback-ok{background:rgba(78,203,138,0.1);color:var(--green);border:1px solid var(--green-dim)}
+.feedback-warn{background:rgba(212,168,67,0.1);color:var(--amber);border:1px solid var(--amber-dim)}
+.feedback-wrong{background:rgba(224,92,92,0.1);color:var(--red);border:1px solid var(--red-dim)}
+.explanation-box{background:var(--bg-elevated);border-radius:var(--r-md);padding:0.95rem 1.15rem;margin-bottom:1rem;font-size:0.88rem;border:1px solid var(--border-subtle)}
+.explanation-label{font-family:var(--font-mono);font-size:0.6rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.18em;margin-bottom:0.45rem}
+.model-answer-box{background:rgba(212,168,67,0.04);border:1px solid var(--amber-dim);border-radius:var(--r-lg);padding:0.95rem 1.15rem}
+.model-answer-label{font-family:var(--font-mono);font-size:0.6rem;color:var(--amber-mid);text-transform:uppercase;letter-spacing:0.18em;margin-bottom:0.45rem}
+.model-answer-text{font-size:1rem;color:var(--text-primary);line-height:1.65;margin-bottom:0.7rem}
+
+/* ── MODE TOGGLE ── */
+.mode-toggle{
+  display:flex;gap:0.5rem;background:var(--bg-elevated);border:1px solid var(--border-mid);
+  border-radius:var(--r-lg);padding:0.35rem;width:fit-content;margin-bottom:2rem;
+}
+.mode-btn{
+  padding:0.55rem 1.25rem;border-radius:var(--r-md);border:none;
+  background:transparent;color:var(--text-secondary);font-family:var(--font-mono);
+  font-size:0.78rem;cursor:pointer;transition:all var(--t-fast);
+}
+.mode-btn.active{background:var(--amber-glow);color:var(--amber-bright);border:1px solid var(--amber-dim)}
+.section-label{font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.18em;margin-bottom:1.1rem}
+
+/* ── SCENARIO GRID ── */
+.scenario-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem;margin-bottom:1.75rem}
+.scenario-card{
+  display:flex;gap:0.9rem;align-items:flex-start;
+  background:var(--bg-card);border:1px solid var(--border-mid);
+  border-radius:var(--r-xl);padding:1.25rem 1.4rem;cursor:pointer;
+  transition:all var(--t-mid);box-shadow:var(--shadow-card);
+}
+.scenario-card:hover{border-color:var(--amber-dim);background:var(--amber-glow);transform:translateY(-3px);box-shadow:var(--shadow-glow)}
+.scenario-icon{font-size:1.6rem;flex-shrink:0;margin-top:0.05rem}
+.scenario-name{font-weight:600;font-size:0.9rem;color:var(--text-primary);margin-bottom:0.4rem}
+.scenario-desc{font-size:0.78rem;color:var(--text-muted);line-height:1.5;margin-bottom:0.5rem}
+.scenario-badges{display:flex;gap:0.35rem;flex-wrap:wrap}
+
+/* ── CHAT ── */
+.session-header{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  margin-bottom:1.35rem;padding-bottom:1.1rem;border-bottom:1px solid var(--border-subtle);
+}
+.session-title{font-family:var(--font-display);font-size:1.4rem;font-weight:700;color:var(--text-primary);display:block;margin-bottom:0.5rem}
+.vocab-strip{display:flex;flex-wrap:wrap;gap:0.4rem}
+.vocab-chip{
+  font-family:var(--font-mono);font-size:0.65rem;padding:0.18rem 0.55rem;
+  background:var(--bg-elevated);border:1px solid var(--border-mid);
+  border-radius:var(--r-sm);color:var(--text-muted);
+}
+.partner-cards{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;margin-bottom:1.1rem}
+.partner-card{background:var(--bg-card);border:1px solid var(--border-mid);border-radius:var(--r-xl);padding:1.25rem}
+.partner-label{font-family:var(--font-mono);font-size:0.72rem;color:var(--amber-bright);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.85rem}
+.partner-secret{
+  background:var(--bg-elevated);border:1px dashed var(--amber-dim);
+  border-radius:var(--r-md);padding:0.85rem;font-size:0.85rem;
+  color:var(--text-secondary);line-height:1.65;margin-top:0.7rem;animation:fade-in 0.25s ease;
+}
+.chat-log{
+  background:var(--bg-elevated);border:1px solid var(--border-subtle);
+  border-radius:var(--r-xl);padding:1.1rem;height:360px;overflow-y:auto;
+  margin-bottom:1.1rem;display:flex;flex-direction:column;gap:0.75rem;
+  scroll-behavior:smooth;
+}
+.chat-log::-webkit-scrollbar{width:4px}
+.chat-msg{display:flex;flex-direction:column;gap:0.25rem;max-width:88%;animation:fade-in 0.2s ease}
+.msg-user{align-self:flex-end;align-items:flex-end}
+.msg-ai{align-self:flex-start;align-items:flex-start}
+.msg-system{align-self:center;align-items:center}
+.msg-label{font-family:var(--font-mono);font-size:0.6rem;color:var(--text-muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.1rem}
+.msg-text{padding:0.65rem 0.95rem;border-radius:var(--r-lg);font-size:0.9rem;line-height:1.6}
+.msg-user .msg-text{background:linear-gradient(135deg,var(--amber-glow),rgba(212,168,67,0.06));color:var(--text-primary);border:1px solid var(--amber-dim);border-bottom-right-radius:4px}
+.msg-ai .msg-text{background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border-mid);border-bottom-left-radius:4px}
+.msg-system .msg-text{background:transparent;color:var(--text-muted);font-family:var(--font-mono);font-size:0.72rem;font-style:italic;border:1px dashed var(--border-subtle);border-radius:var(--r-sm)}
+.thinking{padding:0.75rem 1rem;background:var(--bg-card);border:1px solid var(--border-mid);border-radius:var(--r-lg);display:flex;gap:5px;align-items:center;align-self:flex-start}
+.think-dot{display:inline-block;width:7px;height:7px;background:var(--text-muted);border-radius:50%;animation:think 1.2s infinite}
+.think-dot:nth-child(2){animation-delay:0.2s}.think-dot:nth-child(3){animation-delay:0.4s}
+@keyframes think{0%,80%,100%{transform:scale(0.6);opacity:0.4}40%{transform:scale(1);opacity:1}}
+.chat-controls{background:var(--bg-card);border:1px solid var(--border-mid);border-radius:var(--r-xl);padding:1rem}
+.turn-indicator{font-family:var(--font-mono);font-size:0.7rem;color:var(--amber-bright);text-transform:uppercase;letter-spacing:0.18em;margin-bottom:0.75rem;display:flex;align-items:center;gap:0.4rem}
+.turn-indicator::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--amber-bright);animation:p-amber 1s infinite;flex-shrink:0}
+.chat-input-row{display:flex;gap:0.5rem;align-items:center}
+.chat-input{
+  flex:1;background:var(--bg-elevated);border:1px solid var(--border-mid);
+  border-radius:var(--r-md);color:var(--text-primary);font-family:var(--font-body);
+  font-size:0.9rem;padding:0.6rem 0.9rem;outline:none;transition:border-color var(--t-fast);
+}
+.chat-input:focus{border-color:var(--amber-mid)}
+.chat-input::placeholder{color:var(--text-muted)}
+
+/* ── MIC BUTTON STATES ── */
+.mic-btn-active{background:rgba(224,92,92,0.15)!important;color:var(--red)!important;border-color:var(--red)!important;animation:rec-pulse 1s infinite}
+
+/* ── SETTINGS PANEL ── */
+.settings-panel{
+  position:fixed;top:0;right:-340px;width:320px;height:100vh;
+  background:var(--bg-surface);border-left:1px solid var(--border-mid);
+  padding:0;z-index:600;transition:right var(--t-slow);overflow-y:auto;
+  box-shadow:-8px 0 40px rgba(0,0,0,0.5);
+}
+.settings-panel.panel-open{right:0}
+.settings-header{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:1.5rem;border-bottom:1px solid var(--border-subtle);
+  position:sticky;top:0;background:var(--bg-surface);z-index:1;
+}
+.settings-title{font-family:var(--font-display);font-size:1.1rem;font-weight:700;color:var(--text-primary)}
+.settings-close{background:var(--bg-elevated);border:1px solid var(--border-mid);border-radius:var(--r-sm);color:var(--text-secondary);font-size:1rem;cursor:pointer;padding:0.3rem 0.5rem;transition:all var(--t-fast)}
+.settings-close:hover{color:var(--text-primary);background:var(--bg-hover)}
+.settings-body{padding:1.5rem}
+.settings-section{margin-bottom:1.75rem;padding-bottom:1.75rem;border-bottom:1px solid var(--border-subtle)}
+.settings-section:last-child{border-bottom:none;margin-bottom:0}
+.settings-section-title{font-family:var(--font-mono);font-size:0.62rem;color:var(--amber-mid);letter-spacing:0.22em;text-transform:uppercase;margin-bottom:1rem;display:flex;align-items:center;gap:0.4rem}
+.setting-row{display:flex;align-items:center;gap:0.85rem;margin-bottom:1rem;font-family:var(--font-mono);font-size:0.78rem;color:var(--text-secondary)}
+.setting-row-col{flex-direction:column;align-items:flex-start;gap:0.45rem}
+.setting-label{flex:1;color:var(--text-secondary)}
+.setting-row input[type="range"]{flex:1;accent-color:var(--amber-bright);cursor:pointer}
+.setting-val{min-width:2.5rem;text-align:right;color:var(--amber-bright);font-weight:600}
+.voice-select, .engine-select{
+  width:100%;background:var(--bg-elevated);border:1px solid var(--border-mid);
+  border-radius:var(--r-md);color:var(--text-primary);font-family:var(--font-mono);
+  font-size:0.75rem;padding:0.5rem 0.75rem;outline:none;cursor:pointer;
+}
+.voice-select:focus, .engine-select:focus{border-color:var(--amber-mid)}
+.api-key-section{margin-top:0.5rem}
+.api-key-label{font-family:var(--font-mono);font-size:0.68rem;color:var(--purple);text-transform:uppercase;letter-spacing:0.18em;margin-bottom:0.6rem;display:flex;align-items:center;gap:0.4rem}
+.api-key-input-wrap{position:relative}
+.api-key-input{
+  width:100%;background:var(--bg-elevated);border:1px solid var(--purple-dim);
+  border-radius:var(--r-md);color:var(--text-primary);font-family:var(--font-mono);
+  font-size:0.72rem;padding:0.55rem 2.5rem 0.55rem 0.75rem;outline:none;
+  margin-bottom:0.5rem;transition:border-color var(--t-fast);
+}
+.api-key-input:focus{border-color:var(--purple)}
+.api-key-toggle{position:absolute;right:0.5rem;top:50%;transform:translateY(-65%);background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:0.8rem;padding:0.2rem}
+.api-key-status{font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted)}
+.api-key-status.ok{color:var(--green)}.api-key-status.err{color:var(--red)}
+.btn-save-key{width:100%;margin-top:0.35rem;justify-content:center}
+.engine-info{font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);margin-top:0.35rem;padding:0.5rem 0.65rem;background:var(--bg-elevated);border-radius:var(--r-sm);border:1px solid var(--border-subtle);line-height:1.6}
+.settings-toggle{margin-top:0.5rem;width:100%;justify-content:center}
+
+/* ── AI QUESTION GENERATOR ── */
+.ai-generate-section{background:var(--bg-card);border:1px solid var(--border-mid);border-radius:var(--r-xl);padding:1.5rem;margin-bottom:1.5rem}
+.ai-generate-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.ai-generate-title{font-family:var(--font-mono);font-size:0.68rem;color:var(--teal);text-transform:uppercase;letter-spacing:0.2em;display:flex;align-items:center;gap:0.4rem}
+.ai-question-card{background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--r-lg);padding:1.1rem;margin-top:0.85rem;animation:slide-up 0.3s ease}
+.ai-question-text{font-size:1rem;color:var(--text-primary);line-height:1.7;margin-bottom:1rem}
+.ai-question-meta{font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);margin-bottom:0.85rem;display:flex;gap:0.85rem;flex-wrap:wrap}
+
+/* ── FEEDBACK DETAIL ── */
+.feedback-detail{margin-top:1rem}
+.feedback-score-row{display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem}
+.feedback-score-label{font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);width:100px;flex-shrink:0}
+.feedback-score-bar{flex:1;height:6px;background:var(--border-mid);border-radius:6px;overflow:hidden}
+.feedback-score-fill{height:100%;border-radius:6px;transition:width 0.8s ease}
+.fill-green{background:linear-gradient(90deg,var(--green-dim),var(--green))}
+.fill-amber{background:linear-gradient(90deg,var(--amber-dim),var(--amber))}
+.fill-blue{background:linear-gradient(90deg,var(--blue-dim),var(--blue))}
+.fill-purple{background:linear-gradient(90deg,var(--purple-dim),var(--purple))}
+.feedback-score-val{font-family:var(--font-mono);font-size:0.7rem;color:var(--text-secondary);width:30px;text-align:right;flex-shrink:0}
+
+/* ── SPEECH WARNING BANNER ── */
+.speech-warning{position:fixed;top:0;left:0;right:0;z-index:1000;padding:0.65rem 1.75rem;background:linear-gradient(90deg,var(--amber-dim),rgba(92,62,20,0.9));color:var(--amber-bright);font-family:var(--font-mono);font-size:0.78rem;text-align:center}
+
+/* ── OVERLAY ── */
+.settings-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:599;opacity:0;pointer-events:none;transition:opacity var(--t-slow);backdrop-filter:blur(2px)}
+.settings-overlay.visible{opacity:1;pointer-events:all}
+
+/* ── UTILS ── */
+[hidden]{display:none!important}
+.fade-in{animation:fade-in 0.25s ease}@keyframes fade-in{from{opacity:0}to{opacity:1}}
+.divider{height:1px;background:var(--border-subtle);margin:1.5rem 0}
+.text-amber{color:var(--amber-bright)}
+.text-green{color:var(--green)}
+.text-red{color:var(--red)}
+.text-purple{color:var(--purple)}
+.text-muted{color:var(--text-muted)}
+.font-mono{font-family:var(--font-mono)}
+.tag-row{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem}
+
+/* ── VOICE QUALITY PILL ── */
+.voice-quality{display:inline-flex;align-items:center;gap:0.3rem;font-family:var(--font-mono);font-size:0.6rem;padding:0.15rem 0.5rem;border-radius:50px;border:1px solid var(--green-dim);background:rgba(78,203,138,0.06);color:var(--green)}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-mid);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--amber-dim)}
+
+/* ── TOAST ── */
+.toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9000;display:flex;flex-direction:column;gap:0.5rem;align-items:flex-end}
+.toast{
+  font-family:var(--font-mono);font-size:0.78rem;color:var(--text-primary);
+  background:var(--bg-elevated);border:1px solid var(--border-mid);
+  border-radius:var(--r-lg);padding:0.75rem 1.1rem;
+  box-shadow:0 8px 24px rgba(0,0,0,0.4);animation:toast-in 0.3s ease;max-width:300px;
+  display:flex;align-items:center;gap:0.5rem;
+}
+.toast.toast-ok{border-color:var(--green-dim);color:var(--green)}
+.toast.toast-err{border-color:var(--red-dim);color:var(--red)}
+.toast.toast-info{border-color:var(--purple-dim);color:var(--purple)}
+@keyframes toast-in{from{opacity:0;transform:translateY(10px) scale(0.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.toast-out{animation:toast-out 0.3s ease forwards}
+@keyframes toast-out{to{opacity:0;transform:translateY(10px) scale(0.95)}}
+
+/* ── MOBILE ── */
+@media(max-width:800px){
+  :root{--sidebar-w:0px}
+  .app-shell{grid-template-columns:1fr}
+  .sidebar{
+    position:fixed;bottom:0;left:0;right:0;top:auto;height:auto;
+    flex-direction:row;align-items:center;flex-wrap:nowrap;
+    padding:0.6rem 0.85rem;gap:0.4rem;z-index:100;
+    border-right:none;border-top:1px solid var(--border-subtle);
+    box-shadow:0 -8px 24px rgba(0,0,0,0.4);
+    overflow-x:auto;overflow-y:hidden;
+  }
+  .sidebar::after{display:none}
+  .sidebar-brand{padding:0;border:none;margin:0;flex-shrink:0}
+  .brand-text,.brand-version{display:none}
+  .module-nav{display:flex;padding:0;gap:0.2rem;flex:1;overflow-x:auto}
+  .nav-section-label,.nav-badge,.nav-new-badge,.sidebar-section,.sidebar-footer{display:none}
+  .nav-link{padding:0.5rem 0.7rem;flex-direction:column;gap:0.15rem;font-size:0.65rem;min-width:55px;align-items:center;justify-content:center}
+  .nav-label{font-size:0.6rem;white-space:nowrap}
+  .nav-icon{font-size:1.2rem}
+  .module-container{padding:1.25rem 1.1rem;padding-bottom:80px}
+  .module-title{font-size:1.6rem}
+  .partner-cards{grid-template-columns:1fr}
+  .settings-panel{width:100%;right:-100%}
+  .result-header{flex-direction:column;gap:1rem}
+  .phrase-card,.result-panel{padding:1.25rem 1.1rem;border-radius:var(--r-lg)}
+}
+</style>
+</head>
+<body>
+
+<div id="splash" class="splash">
+  <div class="splash-inner">
+    <div class="splash-logo"><span class="logo-mark">FE</span></div>
+    <h1 class="splash-title">FluentEngine</h1>
+    <p class="splash-sub">Advanced English Training System</p>
+    <div class="splash-loader"><div class="loader-bar"></div></div>
+  </div>
+</div>
+
+<div id="speech-warning" class="speech-warning" hidden role="alert"></div>
+<div id="settings-overlay" class="settings-overlay"></div>
+<div id="toast-container" class="toast-container"></div>
+
+<div class="app-shell">
+  <aside class="sidebar" role="navigation" aria-label="Module navigation">
+    <div class="sidebar-brand">
+      <span class="logo-mark logo-sm">FE</span>
+      <span class="brand-text">FluentEngine</span>
+      <span class="brand-version">v2.0</span>
+    </div>
+    <nav class="module-nav">
+      <p class="nav-section-label">Modules</p>
+      <a class="nav-link nav-active" data-module="accent">
+        <span class="nav-icon">🎙</span>
+        <span class="nav-label">Accent &amp; Shadowing</span>
+        <span class="nav-badge">M01</span>
+      </a>
+      <a class="nav-link" data-module="nuance">
+        <span class="nav-icon">📚</span>
+        <span class="nav-label">Nuance &amp; Collocations</span>
+        <span class="nav-badge">M02</span>
+      </a>
+      <a class="nav-link" data-module="roleplay">
+        <span class="nav-icon">🎭</span>
+        <span class="nav-label">Dynamic Roleplay</span>
+        <span class="nav-badge">M03</span>
+      </a>
+      <a class="nav-link" data-module="aiquest">
+        <span class="nav-icon">✦</span>
+        <span class="nav-label">AI Question Lab</span>
+        <span class="nav-new-badge">NEW</span>
+      </a>
+      <a class="nav-link" data-module="freewrite">
+        <span class="nav-icon">✍️</span>
+        <span class="nav-label">Free Writing Coach</span>
+        <span class="nav-new-badge">NEW</span>
+      </a>
+    </nav>
+    <div class="sidebar-section">
+      <p class="nav-section-label">Session Progress</p>
+      <div id="progress-summary" class="progress-summary">
+        <div class="prog-title">Session Stats</div>
+        <div class="prog-row"><span>Accent</span><span>0/0</span></div>
+        <div class="prog-row"><span>Nuance</span><span>0/0</span></div>
+        <div class="prog-row"><span>Roleplay</span><span>0 sessions</span></div>
+        <div class="prog-row"><span>Streak</span><span>🔥 0</span></div>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="speech-status" aria-live="polite">
+        <div class="status-dot dot-idle" id="speech-status-dot"></div>
+        <span id="speech-status-label">Idle</span>
+      </div>
+      <div class="voice-info">
+        <span style="color:var(--text-muted);margin-right:0.3rem;font-size:0.65rem">VOICE</span>
+        <span id="current-voice" class="voice-name">Loading…</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.4rem;margin-bottom:0.75rem">
+        <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted)">ENGINE</span>
+        <span id="current-engine-label" style="font-family:var(--font-mono);font-size:0.65rem;color:var(--amber-mid)">gemini-2.5-flash</span>
+      </div>
+      <button class="btn btn-ghost btn-sm settings-toggle" id="btn-settings">⚙ Settings</button>
+    </div>
+  </aside>
+
+  <main class="main-content" role="main">
+    <aside id="settings-panel" class="settings-panel" role="dialog" aria-label="Settings">
+      <div class="settings-header">
+        <span class="settings-title">Settings</span>
+        <button class="settings-close" id="settings-close-btn">✕</button>
+      </div>
+      <div class="settings-body">
+
+        <div class="settings-section">
+          <div class="settings-section-title">🔊 Voice Engine</div>
+          <div class="setting-row setting-row-col">
+            <span class="setting-label">TTS Voice (English)</span>
+            <select id="setting-voice" class="voice-select"></select>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Speed</span>
+            <input type="range" id="setting-rate" min="0.5" max="1.5" step="0.05" value="0.9"/>
+            <span id="setting-rate-val" class="setting-val">0.9</span>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Pitch</span>
+            <input type="range" id="setting-pitch" min="0.8" max="1.3" step="0.05" value="1.0"/>
+            <span id="setting-pitch-val" class="setting-val">1.0</span>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">✦ AI Model Engine</div>
+          <div class="setting-row setting-row-col">
+            <span class="setting-label">Gemini Model</span>
+            <select id="setting-engine" class="engine-select">
+              <option value="gemini-2.5-flash" selected>gemini-2.5-flash (Latest — Recommended)</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+              <option value="gemini-1.5-pro">gemini-1.5-pro (Deeper analysis)</option>
+              <option value="gemini-1.5-flash">gemini-1.5-flash (Faster)</option>
+            </select>
+            <div class="engine-info" id="engine-info">
+              <strong style="color:var(--amber-mid)">gemini-2.5-flash</strong> — Best balance of speed and quality for real-time conversation feedback.
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">🔑 API Key</div>
+          <div class="api-key-section">
+            <div class="api-key-label">✦ Gemini API Key</div>
+            <div class="api-key-input-wrap">
+              <input type="password" id="gemini-api-key" class="api-key-input" placeholder="AIza…"/>
+              <button class="api-key-toggle" id="api-key-show" title="Show/hide key">👁</button>
+            </div>
+            <div id="gemini-key-status" class="api-key-status">Enter your Gemini API key</div>
+            <button class="btn btn-ai btn-sm btn-save-key" id="btn-save-key">Save Key</button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">🎤 Microphone</div>
+          <button class="btn btn-record btn-sm" id="btn-req-mic" style="width:100%;justify-content:center;margin-bottom:0.5rem">Request Mic Permission</button>
+          <div class="engine-info" id="mic-status-info">Tap above if mic shows "denied". On Android: Settings → Apps → Chrome → Permissions → Microphone → Allow.</div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-section-title">📊 Progress</div>
+          <button class="btn btn-ghost btn-sm" id="btn-reset-progress" style="width:100%;justify-content:center">Reset Session Progress</button>
+        </div>
+
+      </div>
+    </aside>
+
+    <div id="module-container" class="module-container" role="region" aria-live="polite"></div>
+  </main>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// CONFIG & DEFAULTS
+// ═══════════════════════════════════════════════════════════════
+const GEMINI_KEY_DEFAULT = 'AIzaSyDK_nwY2Ynm8iD6VAVEuThF6-0rfGbpl8U';
+const ENGINE_INFO = {
+  'gemini-2.5-flash': 'gemini-2.5-flash — Best balance of speed and quality for real-time conversation feedback.',
+  'gemini-2.0-flash': 'gemini-2.0-flash — Faster responses, excellent for interactive roleplay.',
+  'gemini-1.5-pro': 'gemini-1.5-pro — Deepest analysis. Best for nuance and writing feedback.',
+  'gemini-1.5-flash': 'gemini-1.5-flash — Fastest model, good for simple checks.'
+};
+
+// ═══════════════════════════════════════════════════════════════
+// STATE STORE
+// ═══════════════════════════════════════════════════════════════
+const store = (() => {
+  const state = {
+    activeModule: 'accent',
+    roleplayMode: 'solo',
+    progress: {
+      accent:{completed:0,correct:0,streak:0,total:0},
+      nuance:{completed:0,correct:0,streak:0,total:0},
+      roleplay:{sessions:0,totalTurns:0},
+      global:{streak:0}
+    },
+    speech: { isListening:false, isSpeaking:false, isAI:false, lastTranscript:'', confidence:0, selectedVoice:null, rate:0.9, pitch:1.0 },
+    accent: { currentIndex:0, phase:'idle', result:null },
+    nuance: { currentIndex:0, phase:'idle' },
+    roleplay: { scenario:null, turn:'user', history:[], phase:'idle' },
+    settings: { engine:'gemini-2.5-flash', apiKey:GEMINI_KEY_DEFAULT }
+  };
+  const listeners = new Map();
+  return {
+    get(k){ return JSON.parse(JSON.stringify(k ? (state[k] ?? state) : state)); },
+    set(k, patch){
+      const prev = state[k];
+      state[k] = (typeof prev === 'object' && !Array.isArray(prev)) ? {...prev,...patch} : patch;
+      (listeners.get(k)||new Set()).forEach(cb=>cb(state[k]));
+      (listeners.get('*')||new Set()).forEach(cb=>cb(state));
+    },
+    subscribe(k,cb){
+      if(!listeners.has(k)) listeners.set(k,new Set());
+      listeners.get(k).add(cb);
+      return ()=>listeners.get(k)?.delete(cb);
+    }
+  };
+})();
+
+// ═══════════════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════════════
+function showToast(msg, type='info', duration=3000){
+  const tc = document.getElementById('toast-container');
+  const icons = {ok:'✓',err:'✗',info:'✦'};
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  t.innerHTML = `<span>${icons[type]||'●'}</span><span>${msg}</span>`;
+  tc.appendChild(t);
+  setTimeout(()=>{ t.classList.add('toast-out'); setTimeout(()=>t.remove(), 300); }, duration);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// AI ENGINE
+// ═══════════════════════════════════════════════════════════════
+function getGeminiKey(){
+  return document.getElementById('gemini-api-key')?.value.trim() || GEMINI_KEY_DEFAULT;
+}
+function getEngine(){
+  return store.get('settings').engine || 'gemini-2.5-flash';
+}
+
+async function geminiCall(prompt, systemInstruction='', opts={}){
+  const key = getGeminiKey();
+  const model = getEngine();
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+  const fullPrompt = systemInstruction ? systemInstruction + '\n\n' + prompt : prompt;
+  const genConfig = { maxOutputTokens: opts.maxTokens||1400, temperature: opts.temp||0.7 };
+  // Force JSON output mode when requested — eliminates markdown/preamble issues
+  if(opts.jsonMode) genConfig.responseMimeType = 'application/json';
+  const body = { contents:[{ parts:[{ text: fullPrompt }] }], generationConfig: genConfig };
+  store.set('speech',{isAI:true});
+  setStatusDot('ai');
+  try{
+    const r = await fetch(url, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(body)
+    });
+    if(!r.ok){
+      let errDetail='';
+      try{ const ej=await r.json(); errDetail=ej.error?.message||JSON.stringify(ej); }catch(e){ errDetail='HTTP '+r.status; }
+      throw new Error(errDetail);
+    }
+    const d = await r.json();
+    if(d.error) throw new Error(d.error.message);
+    return d.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  }finally{
+    store.set('speech',{isAI:false});
+    setStatusDot('idle');
+  }
+}
+
+const SYSTEM_IVY = `You are an Ivy League professor of phonetics, rhetoric, and advanced English linguistics. Your role is to help C1/C2 English learners sound like educated native speakers. Be precise, insightful, and concise. Focus on collocations, register, connected speech, and subtle idiomaticity. Always structure your response clearly.`;
+
+// ── JSON extractor: tries multiple strategies ──
+function extractJSON(raw){
+  if(!raw || typeof raw !== 'string') return null;
+  // Strategy 1: strip fences, direct parse
+  let s = raw.replace(/```json\s*/gi,'').replace(/```\s*/g,'').trim();
+  try{ return JSON.parse(s); }catch(e){}
+  // Strategy 2: walk brackets ignoring string contents
+  let start=-1, depth=0, inStr=false, esc=false;
+  for(let i=0;i<s.length;i++){
+    const c=s[i];
+    if(esc){esc=false;continue;}
+    if(c==='\\'){esc=true;continue;}
+    if(c==='"'){inStr=!inStr;continue;}
+    if(inStr) continue;
+    if(c==='{'){if(depth===0)start=i;depth++;}
+    else if(c==='}'){depth--;if(depth===0&&start!==-1){try{return JSON.parse(s.slice(start,i+1));}catch(e){break;}}}
+  }
+  // Strategy 3: cleanup trailing commas + re-parse
+  let cand = (start!==-1 ? s.slice(start) : s)
+    .replace(/,\s*([}\]])/g,'$1')
+    .replace(/\n/g,' ');
+  try{ return JSON.parse(cand); }catch(e){}
+  return null;
+}
+
+// ── Safe text: strips any JSON artifacts from display ──
+function safeText(val, fallback){
+  if(!val||val==='—') return fallback||'';
+  return String(val).replace(/^[{["'\s]+|[}"\]']+$/g,'').replace(/[{}\[\]]/g,'').trim() || fallback||'';
+}
+
+// ── Pronunciation diagnosis (free text, no JSON needed) ──
+async function geminiPronunciationDiagnosis(text, wrongWords){
+  const prompt = [
+    'You are an expert English phonetics coach for C1/C2 learners.',
+    `The learner attempted to say: "${text}"`,
+    `They struggled with: ${wrongWords.join(', ')}`,
+    '',
+    'Write 2-3 sentences. Explain specifically WHY those sounds are difficult for non-native speakers,',
+    'then give ONE concrete, actionable tip (e.g. tongue position, stress pattern, linking rule).',
+    'Be direct. Start immediately. No greetings or preamble.'
+  ].join('\n');
+  return geminiCall(prompt,'',{maxTokens:280});
+}
+
+// ── Nuance / register check ──
+async function geminiNuanceCheck(original, userAnswer){
+  const prompt = `You are an advanced English register coach evaluating a C1/C2 learner.
+
+TASK: The learner was asked to elevate this informal sentence to academic/professional register.
+ORIGINAL: ${original}
+LEARNER ANSWER: ${userAnswer}
+
+Respond with ONLY a JSON object — no text before or after, no markdown fences.
+Use this exact structure and replace all placeholder values:
+
+{"score":"partial","scoreNum":55,"feedback":"The learner attempts elevation but 'awesome' remains informal and 'I believe' is only semi-formal. A C1 response would use hedged academic phrases.","betterVersion":"It is my contention that this proposal has considerable merit and warrants further deliberation.","grammarNote":"No grammatical errors detected.","vocabularyHighlight":"strategy — a better choice than the original word"}
+
+Rules:
+- score must be one of: excellent, good, partial, poor
+- scoreNum: excellent=85-100, good=65-84, partial=40-64, poor=0-39
+- feedback: 2 specific sentences about what is/isn't at C1 level
+- betterVersion: a complete, natural C1/C2 sentence
+- grammarNote: specific note or "No issues detected"
+- vocabularyHighlight: quote the learner's single best word choice`;
+
+  const raw = await geminiCall(prompt,'',{maxTokens:500, jsonMode:true});
+  const parsed = extractJSON(raw);
+  if(parsed && parsed.score && parsed.feedback && parsed.betterVersion) return parsed;
+  // Last-resort: call again without jsonMode
+  const raw2 = await geminiCall(prompt,'',{maxTokens:500});
+  const parsed2 = extractJSON(raw2);
+  if(parsed2 && parsed2.score) return parsed2;
+  return {score:'good',scoreNum:65,feedback:'Your answer shows register awareness. Focus on hedging language and precise academic vocabulary to reach C1 standard.',betterVersion:'',grammarNote:'No issues detected',vocabularyHighlight:'—'};
+}
+
+// ── Roleplay AI partner response (free text) ──
+async function geminiRoleplayResponse(aiRole, history, userTurn){
+  const historyText = history.slice(-6).map(h=>`${h.role==='user'?'LEARNER':'YOU'}: ${h.text}`).join('\n');
+  const prompt = `${aiRole}
+
+CONVERSATION SO FAR:
+${historyText}
+
+LEARNER JUST SAID: ${userTurn}
+
+YOUR INSTRUCTIONS:
+- Write exactly 3 sentences. Each sentence must be complete and end with a full stop.
+- Stay fully in character. Be intellectually challenging and articulate.
+- Use sophisticated vocabulary. Do not use asterisks or trail off with "...".
+- Do NOT prefix with your name or a label. Start speaking directly.
+
+YOUR RESPONSE (3 complete sentences):`;
+  return geminiCall(prompt,'',{maxTokens:450, temp:0.72});
+}
+
+// ── Roleplay session analysis ──
+async function geminiRoleplayAnalysis(scenarioTitle, turns){
+  const turnsText = turns.map((t,i)=>`Turn ${i+1}: ${t}`).join('\n');
+  const prompt = `You are evaluating an advanced English learner's roleplay performance in a "${scenarioTitle}" scenario.
+
+LEARNER TURNS:
+${turnsText}
+
+Respond with ONLY a JSON object — no text before or after, no markdown fences.
+Use this exact structure:
+
+{"fluency":"The learner spoke with reasonable fluency but occasionally hesitated mid-thought.","fluencyScore":68,"vocabulary":"Word choice was adequate. Phrases like X showed register awareness, though more precise collocations would strengthen the response.","vocabularyScore":62,"persuasion":"Arguments were partially developed. The learner made their point but did not anticipate counterarguments.","persuasionScore":58,"grammar":"Grammar was mostly accurate. Watch subject-verb agreement in complex sentences.","grammarScore":72,"topPhrase":"Quote the learner best sentence here verbatim","improvementTip":"One specific, actionable tip addressing the learner biggest weakness","overallRating":"B"}
+
+Rules: all score values are integers 0-100. overallRating must be one of: A+, A, B+, B, C+, C, D.`;
+
+  const raw = await geminiCall(prompt,'',{maxTokens:900, jsonMode:true});
+  const parsed = extractJSON(raw);
+  if(parsed && typeof parsed.fluencyScore==='number') return parsed;
+  const raw2 = await geminiCall(prompt,'',{maxTokens:900});
+  const p2 = extractJSON(raw2);
+  if(p2 && typeof p2.fluencyScore==='number') return p2;
+  return {fluency:'The learner showed communicative intent.',fluencyScore:60,vocabulary:'Vocabulary was functional but could be more precise.',vocabularyScore:58,persuasion:'Arguments were partially developed.',persuasionScore:55,grammar:'Grammar was mostly adequate.',grammarScore:62,topPhrase:'—',improvementTip:'Focus on completing arguments fully and using C1 connectors such as "notwithstanding", "it stands to reason", "one might contend".',overallRating:'C+'};
+}
+
+// ── AI Question Lab generator ──
+async function geminiGenerateQuestion(topic, level, type){
+  const prompt = `Create an English practice exercise for a ${level} learner.
+Topic: ${topic}
+Exercise type: ${type}
+
+Respond with ONLY a JSON object. No markdown, no text outside the JSON.
+Use this exact structure and replace ALL placeholder values with real content specific to ${topic} and ${type}:
+
+{"question":"Write a specific, challenging question or prompt related to ${topic} here — not a generic one","instruction":"Short instruction telling the learner what to do (e.g. Discuss, Rewrite, Explain)","expectedApproach":"Two sentences describing what an excellent ${level} answer would contain and how it would be structured","exampleAnswer":"A complete 3-5 sentence model answer demonstrating excellent ${level} English on the topic of ${topic}","tips":"One specific, practical tip directly relevant to the ${type} exercise type","vocabulary":["precise word 1 relevant to ${topic}","precise word 2","precise word 3"],"difficulty":"${level}","type":"${type}"}
+
+IMPORTANT: The question must be SPECIFIC to ${topic}. Do not generate a generic communication question.`;
+
+  const raw = await geminiCall(prompt,'',{maxTokens:1000, jsonMode:true});
+  const parsed = extractJSON(raw);
+  if(parsed && parsed.question && !parsed.question.includes('effective communication in your field')) return parsed;
+  // Retry without jsonMode
+  const raw2 = await geminiCall(prompt,'',{maxTokens:1000});
+  const p2 = extractJSON(raw2);
+  if(p2 && p2.question && !p2.question.includes('effective communication in your field')) return p2;
+  // Topic-specific fallback (never the generic one)
+  return null;
+}
+
+// ── Free Writing Coach ──
+async function geminiFreewritingFeedback(text, goalRegister){
+  const prompt = `You are an expert English writing coach. Evaluate this learner text carefully.
+
+TARGET REGISTER: ${goalRegister}
+LEARNER TEXT:
+${text}
+
+Respond with ONLY a JSON object — no text before or after, no markdown fences.
+Use this exact structure and replace ALL placeholder values with feedback SPECIFIC to the text above:
+
+{"overallScore":72,"grammarScore":75,"vocabularyScore":60,"cohesionScore":68,"registerScore":58,"strengths":["Specific strength 1 about this exact text","Specific strength 2"],"improvements":["Specific improvement 1 quoting or referencing this text","Specific improvement 2 with concrete suggestion"],"revisedVersion":"Complete rewritten version of the learner text in proper ${goalRegister} register — must be a full rewrite, not a comment","keyCollocations":["better phrase 1 to replace something in the text","better phrase 2","better phrase 3"],"registerFeedback":"Two sentences specifically about whether THIS text matches ${goalRegister} register and what to change","summary":"Two sentences: one strength and one priority improvement specific to this writing"}
+
+IMPORTANT: revisedVersion must be the FULL rewritten text, not a comment about it.`;
+
+  const raw = await geminiCall(prompt,'',{maxTokens:1600, temp:0.4, jsonMode:true});
+  const parsed = extractJSON(raw);
+  if(parsed && typeof parsed.overallScore==='number' && parsed.revisedVersion && !parsed.revisedVersion.includes('could not generate')){
+    return parsed;
+  }
+  // Retry without jsonMode
+  const raw2 = await geminiCall(prompt,'',{maxTokens:1600, temp:0.4});
+  const p2 = extractJSON(raw2);
+  if(p2 && typeof p2.overallScore==='number') return p2;
+  return null;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SPEECH ENGINE — Enhanced for Mobile
+// ═══════════════════════════════════════════════════════════════
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const synth = window.speechSynthesis || null;
+const SPEECH_SUPPORTED = { recognition:!!SR, synthesis:!!synth };
+
+let _voice = null, _rate = 0.9, _pitch = 1.0;
+let _recognizer = null;
+
+function loadPreferredVoice(){
+  return new Promise(resolve=>{
+    const pick = voices => {
+      // Priority list for best-sounding voices across platforms
+      const PRIORITY = [
+        'Google US English','Samantha','Alex',
+        'Microsoft Aria Online (Natural) - English (United States)',
+        'Microsoft Jenny Online (Natural) - English (United States)',
+        'Microsoft Guy Online (Natural) - English (United States)',
+        'Karen','Moira','Tessa','Daniel'
+      ];
+      for(const n of PRIORITY){ const v=voices.find(v=>v.name.includes(n)); if(v) return v; }
+      return voices.find(v=>v.lang==='en-US') || voices.find(v=>v.lang.startsWith('en')) || voices[0] || null;
+    };
+    const voices = synth?.getVoices() ?? [];
+    if(voices.length>0){ _voice=pick(voices); resolve(_voice); return; }
+    if(synth){
+      synth.onvoiceschanged=()=>{
+        const vs = synth.getVoices();
+        _voice = pick(vs);
+        resolve(_voice);
+      };
+      // Fallback timeout for mobile
+      setTimeout(()=>{
+        if(!_voice){
+          const vs = synth.getVoices();
+          _voice = vs.find(v=>v.lang.startsWith('en')) || vs[0] || null;
+          resolve(_voice);
+        }
+      }, 1500);
+    } else resolve(null);
+  });
+}
+
+function speak(text, opts={}){
+  return new Promise((resolve,reject)=>{
+    if(!synth) return reject(new Error('SpeechSynthesis unavailable'));
+    synth.cancel();
+    // Mobile iOS/Android workaround: short delay
+    setTimeout(()=>{
+      const utt = new SpeechSynthesisUtterance(text);
+      utt.voice = opts.voice ?? _voice;
+      utt.rate  = opts.rate  ?? _rate;
+      utt.pitch = opts.pitch ?? _pitch;
+      utt.lang  = 'en-US';
+      utt.volume = 1;
+      utt.onstart = ()=>{ setStatusDot('speaking'); };
+      utt.onend   = ()=>{ setStatusDot('idle'); resolve(); };
+      utt.onerror = e=>{
+        setStatusDot('idle');
+        if(e.error!=='interrupted') reject(new Error(e.error));
+        else resolve();
+      };
+      synth.speak(utt);
+      // Mobile Safari keep-alive workaround
+      if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)){
+        const keepAlive = setInterval(()=>{
+          if(!synth.speaking){ clearInterval(keepAlive); return; }
+          synth.pause(); synth.resume();
+        }, 10000);
+        utt.onend = ()=>{ clearInterval(keepAlive); setStatusDot('idle'); resolve(); };
+      }
+    }, 50);
+  });
+}
+
+function stopSpeaking(){ synth?.cancel(); setStatusDot('idle'); }
+
+async function listen(opts={}){
+  if(!SR) throw new Error('Speech Recognition not supported. Please use Chrome or Edge.');
+  // Android/iOS: request mic permission explicitly first to avoid not-allowed errors
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    stream.getTracks().forEach(t=>t.stop()); // release immediately, just needed the permission
+  }catch(permErr){
+    throw new Error('Microphone blocked. Go to browser Settings > Site permissions > Microphone and allow this page.');
+  }
+  return new Promise((resolve, reject)=>{
+    if(_recognizer){ try{ _recognizer.abort(); }catch(e){} _recognizer=null; }
+    const rec = new SR();
+    _recognizer = rec;
+    rec.lang = 'en-US';
+    rec.interimResults = true;
+    rec.maxAlternatives = 3;
+    rec.continuous = false;
+    let finalT='', bestConf=0;
+    const tid = setTimeout(()=>{ try{ rec.stop(); }catch(e){} }, opts.timeout??15000);
+    rec.onresult = e=>{
+      let interim='';
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        if(e.results[i].isFinal){
+          finalT += e.results[i][0].transcript + ' ';
+          bestConf = Math.max(bestConf, e.results[i][0].confidence);
+        } else {
+          interim += e.results[i][0].transcript;
+          opts.onInterim?.(interim);
+        }
+      }
+    };
+    rec.onspeechstart = ()=>setStatusDot('listening');
+    rec.onend = ()=>{
+      clearTimeout(tid);
+      _recognizer = null;
+      setStatusDot('idle');
+      resolve({transcript:finalT.trim(), confidence:bestConf||0.75});
+    };
+    rec.onerror = e=>{
+      clearTimeout(tid);
+      _recognizer = null;
+      setStatusDot('idle');
+      if(e.error==='no-speech') resolve({transcript:'',confidence:0});
+      else if(e.error==='not-allowed'||e.error==='service-not-allowed')
+        reject(new Error('Microphone blocked. Allow it in browser Site Settings, then reload.'));
+      else if(e.error==='network')
+        reject(new Error('Network error during recognition. Check your connection.'));
+      else reject(new Error('Speech error: '+e.error));
+    };
+    try{ rec.start(); setStatusDot('listening'); }
+    catch(e){ reject(e); }
+  });
+}
+
+function stopListening(){
+  if(_recognizer){ try{ _recognizer.stop(); }catch(e){} _recognizer=null; }
+  setStatusDot('idle');
+}
+
+function diffTranscripts(original, spoken){
+  const norm = s=>s.toLowerCase().replace(/['']/g,"'").replace(/[^a-z0-9'\s]/g,'').trim().split(/\s+/).filter(Boolean);
+  const ref=norm(original), usr=norm(spoken);
+  const m=ref.length, n=usr.length;
+  const dp=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++) dp[i][j]=ref[i-1]===usr[j-1]?dp[i-1][j-1]+1:Math.max(dp[i-1][j],dp[i][j-1]);
+  const result=[]; let i=m,j=n;
+  while(i>0||j>0){
+    if(i>0&&j>0&&ref[i-1]===usr[j-1]){ result.unshift({word:ref[i-1],status:'correct'}); i--;j--; }
+    else if(j>0&&(i===0||dp[i][j-1]>=dp[i-1][j])){ result.unshift({word:usr[j-1],status:'extra'}); j--; }
+    else{ result.unshift({word:ref[i-1],status:'missing'}); i--; }
+  }
+  return result;
+}
+
+function calcScore(diff, confidence){
+  if(!diff.length) return 0;
+  const correct=diff.filter(t=>t.status==='correct').length;
+  const total=diff.filter(t=>t.status!=='extra').length||1;
+  const conf = confidence>0 ? confidence : 0.72;
+  return Math.round(Math.min((correct/total*0.72+conf*0.28)*100,100));
+}
+function scoreClass(s){ return s>=85?'score-excellent':s>=65?'score-good':s>=45?'score-fair':'score-poor'; }
+
+// ═══════════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════════
+const SHADOWING_PHRASES = [
+  {id:'sh_01',text:"The negotiations reached an impasse, prompting both parties to seek mediation.",category:'Business',difficulty:'C1',phonetic_focus:['impasse','prompted','mediation'],tip:"Notice the stress: 'IM-passe' (British) or 'im-PASSE' (American). Both are acceptable at C1."},
+  {id:'sh_02',text:"She consistently demonstrates an unparalleled ability to synthesize complex information.",category:'Academic',difficulty:'C1',phonetic_focus:['consistently','unparalleled','synthesize'],tip:"Link 'an un-' smoothly: /ən ʌnˈpærəleld/. Avoid inserting a glottal stop between words."},
+  {id:'sh_03',text:"The geopolitical ramifications of that decision are still being felt decades later.",category:'Politics',difficulty:'C2',phonetic_focus:['geopolitical','ramifications','decades'],tip:"Geopolitical: stress on the third syllable — geo-po-LIT-i-cal. Don't rush the five syllables."},
+  {id:'sh_04',text:"I'd rather not go down that road — it's a slippery slope if you ask me.",category:'Idioms',difficulty:'C1',phonetic_focus:["I'd rather","slippery","slope"],tip:"Contract naturally: 'I'd rather' → /aɪd ˈræðər/. Don't separate 'I' and 'd'."},
+  {id:'sh_05',text:"Let's cut to the chase — what's the bottom line on this proposal?",category:'Business',difficulty:'B2',phonetic_focus:["Let's","bottom line","proposal"],tip:"Reduce 'Let's' to /lɛts/ with a clear final /s/. Stress falls on 'CHASE' and 'LINE'."},
+  {id:'sh_06',text:"The preliminary findings corroborate the hypothesis put forward by earlier researchers.",category:'Academic',difficulty:'C2',phonetic_focus:['preliminary','corroborate','hypothesis'],tip:"Hypothesis: hy-POTH-e-sis — stress on the second syllable. Many learners misplace it."},
+  {id:'sh_07',text:"She's been burning the candle at both ends trying to meet the quarterly targets.",category:'Business',difficulty:'C1',phonetic_focus:['burning','candle','quarterly'],tip:"Idiomatic phrases carry stress on key nouns and verbs, not connectors or prepositions."},
+  {id:'sh_08',text:"We need to think outside the box and leverage our core competencies more strategically.",category:'Business',difficulty:'C1',phonetic_focus:['leverage','competencies','strategically'],tip:"'Leverage' in AmE: /ˈlɛvərɪdʒ/. In BrE: /ˈliːvərɪdʒ/. Pick one and stay consistent."},
+  {id:'sh_09',text:"The unprecedented volatility in the markets has left investors deeply uncertain.",category:'Finance',difficulty:'C2',phonetic_focus:['unprecedented','volatility','investors'],tip:"Unprecedented: un-PREC-e-dent-ed. Four syllables after the prefix — don't skip the middle ones."},
+  {id:'sh_10',text:"I wholeheartedly concur with your assessment, though I'd add a few nuances.",category:'Debate',difficulty:'C1',phonetic_focus:['wholeheartedly','concur','nuances'],tip:"'Wholeheartedly' links as one flowing word: /hoʊlˈhɑːrtɪdli/. Stress is on HEART."},
+];
+
+const NUANCE_EXERCISES = [
+  {id:'nu_01',type:'rephrase',prompt:"Rephrase this informal sentence using C1+ academic register:",original:"I think this plan is a good idea.",acceptedAnswers:["I am of the opinion","I would contend","I would argue","From my perspective","It is my view","merits consideration","warrants","I submit that"],modelAnswer:"It is my contention that this proposal has considerable merit and warrants further deliberation.",explanation:"'I think' → 'It is my contention / I would argue / I submit that'. Elevate 'good idea' → 'considerable merit' / 'sound'.",category:'Register'},
+  {id:'nu_02',type:'fill_gap',prompt:"Choose the correct collocation:",sentence:"The company needs to ___ a more sustainable approach to its operations.",gap_position:5,options:['make','do','adopt','take up'],correct:'adopt',explanation:"We 'adopt an approach/strategy/policy'. 'Make' collocates with decisions. 'Take up' means to start an activity.",modelAnswer:"The company needs to adopt a more sustainable approach to its operations.",category:'Collocations'},
+  {id:'nu_03',type:'fill_gap',prompt:"Complete with the most precise phrasal verb:",sentence:"After months of deliberation, the board finally ___ the merger proposal.",gap_position:9,options:['signed off on','looked at','went with','took on'],correct:'signed off on',explanation:"'Sign off on' = formally approve something. The others lack the connotation of formal authorization.",modelAnswer:"After months of deliberation, the board finally signed off on the merger proposal.",category:'Phrasal Verbs'},
+  {id:'nu_04',type:'rephrase',prompt:"Elevate this to academic/professional register:",original:"The results show that the new method works better.",acceptedAnswers:['demonstrate','indicate','reveal','novel','superior','outperform','methodology','findings'],modelAnswer:"The findings demonstrate that the novel methodology yields demonstrably superior outcomes.",explanation:"show→demonstrate/indicate/reveal; works better→yields superior outcomes; new→novel; results→findings.",category:'Register'},
+  {id:'nu_05',type:'fill_gap',prompt:"Select the idiom that fits the context:",sentence:"After 12 hours of negotiations, both sides were ___ — no progress had been made.",gap_position:11,options:['at loggerheads','in hot water','on thin ice','up in arms'],correct:'at loggerheads',explanation:"'At loggerheads' = in strong disagreement, deadlocked. 'In hot water' means in trouble. 'Up in arms' = protesting.",modelAnswer:"After 12 hours of negotiations, both sides were at loggerheads — no progress had been made.",category:'Idioms'},
+  {id:'nu_06',type:'rephrase',prompt:"Rewrite using sophisticated hedging language:",original:"Maybe this could be a problem in the future.",acceptedAnswers:['potentially','could give rise','may present','going forward','further down','complications','challenges','one might'],modelAnswer:"This could potentially give rise to significant complications further down the line.",explanation:"'Maybe'→'potentially/possibly'; 'problem'→'complications/challenges'; 'in the future'→'going forward/down the line'.",category:'Hedging'},
+  {id:'nu_07',type:'fill_gap',prompt:"Choose the precise academic verb:",sentence:"The study ___ that long-term exposure to these compounds may be hazardous.",gap_position:3,options:['shows','suggests','tells','proves'],correct:'suggests',explanation:"In academic writing, 'suggests' correctly conveys tentative findings. 'Proves' is too strong for a study. 'Shows' and 'tells' lack academic register.",modelAnswer:"The study suggests that long-term exposure to these compounds may be hazardous.",category:'Academic Writing'},
+  {id:'nu_08',type:'rephrase',prompt:"Transform this direct statement into a diplomatic disagreement:",original:"You're completely wrong about this.",acceptedAnswers:['respectfully','beg to differ','with respect','I would contest','perspective','I see it differently','inclined to disagree'],modelAnswer:"With respect, I would beg to differ — the evidence seems to point in a different direction.",explanation:"Direct confrontation is avoided in formal English. Use hedging phrases: 'With respect', 'I beg to differ', 'I see it differently'.",category:'Diplomacy'},
+];
+
+const ROLEPLAY_SCENARIOS = [
+  {id:'rp_01',title:'Tech Contract Negotiation',icon:'⚖️',context:"High-stakes negotiation for a software development contract. The client wants more deliverables for the same budget.",
+  aiRole:"You are Morgan, a sharp and demanding client representative in a contract negotiation meeting. You believe the current proposal underdelivers for the budget. Challenge the consultant's position with specific business arguments — mention timeline, team size, and comparable market rates. Ask pointed questions. Be professional but firm. Express your concerns in detail.",
+  openingPrompt:"Good morning. I've reviewed the proposal overnight and, frankly, I have serious reservations about the value we're getting for this budget. Let's be candid with each other — can you walk me through how you justified these figures?",
+  partnerRoles:{A:{label:'Consultant (You)',secret_goal:"Protect your scope and budget. Offer one small concession (e.g. an extra revision round) but hold firm on the core deliverables and timeline."},B:{label:'Client (Morgan)',secret_goal:"Push for at least 2 additional features with no extra cost. Imply the team seems overstaffed for the scope."}},
+  vocabulary_focus:['impasse','scope creep','deliverable','sign off','bottom line','non-negotiable','bandwidth'],difficulty:'C1'},
+
+  {id:'rp_02',title:'Academic Debate: AI Ethics',icon:'🧠',context:"A university panel discussion on AI in hiring decisions. Two experts hold opposing views on bias and fairness.",
+  aiRole:"You are Dr. Chen, a senior academic researcher who studies algorithmic bias. You are deeply skeptical of AI in recruitment. Engage substantively with every argument the learner raises. Reference Amazon's 2018 AI recruiting tool that was scrapped for gender bias, cite the concept of proxy discrimination, and challenge any optimistic claims with specific counter-evidence. Push the learner to defend their position with rigour.",
+  openingPrompt:"I'd like to challenge the premise that AI hiring tools are inherently biased — the empirical evidence is actually more nuanced than critics suggest. Properly audited systems can outperform human reviewers on consistency.",
+  partnerRoles:{A:{label:'AI Proponent',secret_goal:"Argue AI removes human bias when properly audited. Cite blind CV screening. Acknowledge limitations but defend the technology."},B:{label:'AI Critic (Dr. Chen)',secret_goal:"Argue AI perpetuates systemic bias via proxy variables. Cite Amazon 2018. Demand stronger regulation."}},
+  vocabulary_focus:['algorithmic bias','proxy discrimination','corroborate','contention','empirical','nuanced','precedent'],difficulty:'C2'},
+
+  {id:'rp_03',title:'Casual: Weekend Plans Conflict',icon:'☕',context:"Two close friends discover they've made conflicting plans for the same weekend and need to negotiate.",
+  aiRole:"You are Alex, an enthusiastic and persuasive friend who has already booked non-refundable accommodation for a weekend trip. You genuinely want your friend to come. Use casual English with contractions and natural idioms. Express your disappointment with warmth and humour, not frustration. Push back on excuses, suggest creative compromises, and be persistent but good-natured. Make your case with full sentences and personality.",
+  openingPrompt:"Right, so I've been meaning to bring this up — I've gone and booked that little cabin for the weekend, the non-refundable one I told you about. And I just heard you might have something on? Please tell me we can sort this out!",
+  partnerRoles:{A:{label:'The Planner (Alex)',secret_goal:"You paid non-refundable accommodation. Convince your friend to come by suggesting a flexible itinerary that works around their commitment."},B:{label:'The Friend',secret_goal:"You have a family commitment Saturday morning but are free from noon. You want to go but need the schedule adjusted."}},
+  vocabulary_focus:['non-starter','work around','cut a deal','keep options open','fall through','no-brainer'],difficulty:'B2'},
+
+  {id:'rp_04',title:'Performance Review',icon:'📊',context:"An annual performance review where the manager must give constructive feedback while keeping the employee motivated.",
+  aiRole:"You are Jordan, a confident and high-performing employee who believes you have exceeded expectations this year and deserve a promotion. In this review, listen carefully to each point your manager raises, ask for specific metrics and examples when feedback is vague, diplomatically challenge any criticism you disagree with, and make a clear, articulate case for your advancement. Respond with full, thoughtful sentences.",
+  openingPrompt:"Thanks for making time for this review. I want to be open and honest today — I feel this has been my strongest year yet, and I'm eager to understand where the business sees me going from here.",
+  partnerRoles:{A:{label:'Manager',secret_goal:"Deliver 2 areas for improvement diplomatically. Acknowledge genuine strengths. Offer a structured development plan rather than an immediate promotion."},B:{label:'Employee (Jordan)',secret_goal:"Accept critical feedback gracefully but advocate clearly for a salary increase, citing specific contributions and results."}},
+  vocabulary_focus:['constructive feedback','KPIs','deliverables','stakeholders','going forward','development trajectory'],difficulty:'C1'},
+];
+
+// AI QUESTION LAB DATA
+const QUESTION_TOPICS = ['Business Communication','Academic Writing','Environmental Issues','Technology & Society','Global Politics','Healthcare & Ethics','Cultural Differences','Economics','Literature & Arts','Psychology'];
+const QUESTION_LEVELS = ['B2','C1','C2'];
+const QUESTION_TYPES = ['Open Discussion','Register Elevation','Debate Position','Vocabulary in Context','Idiom Usage','Hedging & Diplomacy'];
+
+// ═══════════════════════════════════════════════════════════════
+// ROUTER
+// ═══════════════════════════════════════════════════════════════
+const MODULES = { accent:mountAccent, nuance:mountNuance, roleplay:mountRoleplay, aiquest:mountAIQuest, freewrite:mountFreewrite };
+let container, navLinks;
+
+function initRouter(){
+  container = document.getElementById('module-container');
+  navLinks   = document.querySelectorAll('[data-module]');
+  navLinks.forEach(link=>{
+    link.addEventListener('click', e=>{ e.preventDefault(); navigateTo(link.dataset.module); });
+  });
+  navigateTo('accent');
+}
+
+function navigateTo(mod){
+  if(!MODULES[mod]) return;
+  stopSpeaking();
+  container.style.opacity='0';
+  container.style.transform='translateY(10px)';
+  container.style.transition='all 0.2s ease';
+  setTimeout(()=>{
+    container.innerHTML='';
+    container.style.opacity='1';
+    container.style.transform='translateY(0)';
+    MODULES[mod](container);
+    store.set('activeModule', mod);
+    navLinks.forEach(l=>l.classList.toggle('nav-active', l.dataset.module===mod));
+  }, 200);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// STATUS DOT
+// ═══════════════════════════════════════════════════════════════
+function setStatusDot(s){
+  const dot=document.getElementById('speech-status-dot');
+  const lbl=document.getElementById('speech-status-label');
+  if(!dot||!lbl) return;
+  const map={idle:{cls:'dot-idle',txt:'Idle'},listening:{cls:'dot-listening',txt:'Listening'},speaking:{cls:'dot-speaking',txt:'Speaking'},ai:{cls:'dot-ai',txt:'AI Thinking'}};
+  const c=map[s]||map.idle;
+  dot.className='status-dot '+c.cls; lbl.textContent=c.txt;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MODULE 1: ACCENT & SHADOWING
+// ═══════════════════════════════════════════════════════════════
+function mountAccent(root){
+  const total = SHADOWING_PHRASES.length;
+  root.innerHTML = `
+    <div class="module-header">
+      <div class="module-breadcrumb">FluentEngine <span>›</span> Accent &amp; Shadowing</div>
+      <div class="module-badge">MODULE 01 · PHONETICS</div>
+      <h2 class="module-title">Accent &amp; Shadowing <span class="ai-badge">✦ AI Diagnosis</span></h2>
+      <p class="module-desc">Listen to the native model → shadow the phrase aloud → receive AI-powered phonetic analysis word-by-word.</p>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-track"><div class="progress-bar-fill" id="a-prog-fill" style="width:0%"></div></div>
+      <span class="progress-label" id="a-prog-label">0 / ${total}</span>
+      <span class="streak-badge" id="a-streak" hidden>🔥 0</span>
+    </div>
+    <div class="phrase-card" id="a-phrase-card">
+      <div class="phrase-meta">
+        <span class="badge" id="a-cat">—</span>
+        <span class="badge badge-level" id="a-diff">—</span>
+      </div>
+      <p class="phrase-text" id="a-text">Loading…</p>
+      <div class="phonetic-focus">
+        <span class="phonetic-label">Focus words:</span>
+        <span id="a-focus">—</span>
+      </div>
+    </div>
+    <div class="tip-box" id="a-tip" hidden>
+      <span class="tip-icon">💡</span>
+      <div><div style="font-family:var(--font-mono);font-size:0.6rem;color:var(--amber-mid);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:0.25rem">Pronunciation Tip</div><span id="a-tip-text">—</span></div>
+    </div>
+    <div class="controls-row">
+      <button class="btn btn-primary" id="a-listen"><span class="btn-icon">▶</span> Listen to Model</button>
+      <button class="btn btn-record" id="a-shadow" disabled>
+        <span class="btn-icon record-dot">●</span> <span id="a-shadow-lbl">Shadow (Record)</span>
+      </button>
+      <button class="btn btn-secondary" id="a-skip">Skip →</button>
+      <button class="btn btn-ai btn-sm" id="a-gen-tip">✦ AI Tip</button>
+    </div>
+    <div class="listening-indicator" id="a-listening" hidden>
+      <div class="pulse-ring"></div>
+      <div class="waveform-bars"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
+      <span>Listening…</span>
+      <span class="interim-text" id="a-interim">speak now</span>
+    </div>
+    <div class="result-panel" id="a-result" hidden>
+      <div class="result-header">
+        <div class="score-circle" id="a-score-circle"><span class="score-value" id="a-score-val">0</span><span class="score-unit">/ 100</span></div>
+        <div>
+          <div class="result-stats" id="a-stats"></div>
+        </div>
+      </div>
+      <div class="diff-container">
+        <p class="diff-label">Your transcript vs. model phrase</p>
+        <div class="diff-output" id="a-diff"></div>
+      </div>
+      <div id="a-gemini-wrap"></div>
+      <div class="result-actions">
+        <button class="btn btn-secondary" id="a-retry">↩ Retry</button>
+        <button class="btn btn-success" id="a-next">Next Phrase →</button>
+      </div>
+    </div>`;
+
+  let phrase, listening=false;
+  const $ = id=>root.querySelector('#'+id);
+
+  function load(idx){
+    phrase = SHADOWING_PHRASES[idx % total];
+    $('a-text').textContent    = phrase.text;
+    $('a-cat').textContent     = phrase.category;
+    $('a-diff').textContent    = phrase.difficulty;
+    $('a-focus').innerHTML     = phrase.phonetic_focus.map(w=>`<span class="phonetic-word">${w}</span>`).join(' · ');
+    $('a-tip-text').textContent= phrase.tip;
+    $('a-result').hidden=true; $('a-tip').hidden=true; $('a-listening').hidden=true;
+    $('a-shadow').disabled=true; $('a-gemini-wrap').innerHTML='';
+    const prog=store.get('progress').accent;
+    const pct = total > 0 ? (prog.completed/total)*100 : 0;
+    $('a-prog-fill').style.width=`${pct}%`;
+    $('a-prog-label').textContent=`${prog.completed} / ${total}`;
+    if(prog.streak >= 2){ $('a-streak').hidden=false; $('a-streak').textContent=`🔥 ${prog.streak}`; } else { $('a-streak').hidden=true; }
+    setBtnState('idle');
+  }
+
+  function setBtnState(s){
+    const states={
+      idle:{l:true,sh:false,lbl:'Shadow (Record)'},
+      speaking:{l:false,sh:false,lbl:'Shadow (Record)'},
+      ready:{l:true,sh:true,lbl:'Shadow (Record)'},
+      recording:{l:false,sh:true,lbl:'■ Stop Recording'},
+      result:{l:true,sh:true,lbl:'Shadow Again'}
+    };
+    const c=states[s]||states.idle;
+    $('a-listen').disabled=!c.l;
+    $('a-shadow').disabled=!c.sh;
+    $('a-shadow-lbl').textContent=c.lbl;
+    $('a-shadow').classList.toggle('btn-recording',s==='recording');
+  }
+
+  $('a-listen').addEventListener('click', async()=>{
+    if(store.get('speech').isSpeaking) return;
+    setBtnState('speaking');
+    $('a-tip').hidden=false;
+    try{ await speak(phrase.text,{rate:0.82}); } finally{ setBtnState('ready'); }
+  });
+
+  $('a-shadow').addEventListener('click', async()=>{
+    if(listening){
+      stopListening();
+      $('a-listening').hidden=true;
+      listening=false;
+      setBtnState('ready');
+      return;
+    }
+    if(!SR){
+      showToast('Speech recognition not supported. Use Chrome or Edge.','err');
+      return;
+    }
+    listening=true; setBtnState('recording'); $('a-listening').hidden=false; $('a-result').hidden=true;
+    $('a-interim').textContent='speak now…';
+    try{
+      const {transcript,confidence} = await listen({
+        onInterim:t=>{$('a-interim').textContent=t||'listening…';},
+        timeout:14000
+      });
+      $('a-listening').hidden=true;
+      listening=false;
+      if(!transcript){ showToast('No speech detected. Try again.','err'); setBtnState('ready'); return; }
+      showResult(transcript,confidence);
+    }catch(e){
+      $('a-listening').hidden=true;
+      listening=false;
+      setBtnState('ready');
+      showToast(e.message,'err');
+    }
+  });
+
+  $('a-skip').addEventListener('click',()=>{
+    const nextIdx=(store.get('accent').currentIndex+1)%total;
+    store.set('accent',{currentIndex:nextIdx});
+    load(nextIdx);
+  });
+
+  $('a-retry').addEventListener('click',()=>{ $('a-result').hidden=true; setBtnState('idle'); });
+
+  $('a-next').addEventListener('click',()=>{
+    const p=store.get('progress').accent;
+    store.set('progress',{accent:{...p,completed:p.completed+1}});
+    const nextIdx=(store.get('accent').currentIndex+1)%total;
+    store.set('accent',{currentIndex:nextIdx});
+    load(nextIdx);
+  });
+
+  $('a-gen-tip').addEventListener('click', async()=>{
+    const btn=$('a-gen-tip');
+    btn.disabled=true; btn.textContent='Generating…';
+    const wrap=$('a-gemini-wrap');
+    wrap.innerHTML=`<div class="ai-panel"><div class="ai-panel-header"><span class="ai-panel-header-icon">✦</span> AI Pronunciation Coach</div><div class="ai-loading"><span class="think-dot"></span><span class="think-dot"></span><span class="think-dot"></span>&nbsp;Crafting personalized tip…</div></div>`;
+    try{
+      const tipPrompt = [
+        'You are an expert English phonetics coach for advanced learners.',
+        `Phrase: "${phrase.text}"`,
+        `Focus words: ${phrase.phonetic_focus.join(', ')}`,
+        '',
+        'Write exactly 2-3 sentences explaining connected speech patterns, stress, or rhythm that C1/C2 learners miss.',
+        'Be specific, practical, and start immediately — no preamble like "Great question" or "Certainly".'
+      ].join('\n');
+      const tip = await geminiCall(tipPrompt, '', {maxTokens:200});
+      wrap.innerHTML=`<div class="ai-panel"><div class="ai-panel-header"><span class="ai-panel-header-icon">✦</span> AI Pronunciation Coach</div><div class="ai-section"><div class="ai-section-body">${tip}</div></div></div>`;
+    }catch(e){
+      wrap.innerHTML=`<div class="ai-panel"><div class="ai-panel-header" style="color:var(--red)">Error</div><div class="ai-section-body">${e.message}</div></div>`;
+    } finally{ btn.disabled=false; btn.textContent='✦ AI Tip'; }
+  });
+
+  async function showResult(transcript,confidence){
+    const diff=diffTranscripts(phrase.text,transcript);
+    const score=calcScore(diff,confidence);
+    $('a-score-val').textContent=score;
+    $('a-score-circle').className='score-circle '+scoreClass(score);
+    const correct=diff.filter(t=>t.status==='correct').length;
+    const missing=diff.filter(t=>t.status==='missing').length;
+    const extra=diff.filter(t=>t.status==='extra').length;
+    $('a-stats').innerHTML=`
+      <div class="stat"><span class="stat-val ok">${correct}</span><span class="stat-key">Correct</span></div>
+      <div class="stat"><span class="stat-val err">${missing}</span><span class="stat-key">Missed</span></div>
+      <div class="stat"><span class="stat-val warn">${extra}</span><span class="stat-key">Extra</span></div>
+      <div class="stat"><span class="stat-val">${Math.round((confidence||0.72)*100)}%</span><span class="stat-key">Confidence</span></div>`;
+    $('a-diff').innerHTML=diff.map(t=>{
+      const cls=t.status==='correct'?'tok-ok':t.status==='missing'?'tok-miss':t.status==='extra'?'tok-extra':'tok-wrong';
+      return `<span class="diff-token ${cls}" title="${t.status}">${t.word}</span>`;
+    }).join(' ');
+    $('a-result').hidden=false; setBtnState('result');
+    const p=store.get('progress').accent;
+    const pass=score>=70;
+    store.set('progress',{accent:{...p,correct:p.correct+(pass?1:0),streak:pass?p.streak+1:0}});
+    if(pass&&p.streak>=2) showToast(`🔥 ${p.streak+1} in a row!`,'ok');
+
+    const wrongWords=diff.filter(t=>t.status==='missing').map(t=>t.word);
+    const wrap=$('a-gemini-wrap');
+    if(wrongWords.length>0||score<70){
+      wrap.innerHTML=`<div class="ai-panel"><div class="ai-panel-header"><span class="ai-panel-header-icon">✦</span> AI Phonetic Diagnosis</div><div class="ai-loading"><span class="think-dot"></span><span class="think-dot"></span><span class="think-dot"></span>&nbsp;Analyzing your speech…</div></div>`;
+      try{
+        const diagnosis=await geminiPronunciationDiagnosis(phrase.text, wrongWords.length?wrongWords:phrase.phonetic_focus);
+        wrap.innerHTML=`<div class="ai-panel"><div class="ai-panel-header"><span class="ai-panel-header-icon">✦</span> AI Phonetic Diagnosis</div><div class="ai-section"><div class="ai-section-body">${diagnosis}</div></div></div>`;
+      }catch(e){ wrap.innerHTML=''; }
+    } else if(score>=85){
+      wrap.innerHTML=`<div class="ai-panel" style="border-color:var(--green-dim);background:rgba(78,203,138,0.04)"><div class="ai-panel-header" style="color:var(--green)">✦ Excellent Pronunciation</div><div class="ai-section"><div class="ai-section-body">Outstanding accuracy! Your pacing, stress, and word boundaries are very close to the model. Focus on natural rhythm in the next phrase.</div></div></div>`;
+    }
+  }
+
+  store.set('accent',{currentIndex:0});
+  load(0);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MODULE 2: NUANCE & COLLOCATIONS
+// ═══════════════════════════════════════════════════════════════
+function mountNuance(root){
+  const total=NUANCE_EXERCISES.length;
+  root.innerHTML=`
+    <div class="module-header">
+      <div class="module-breadcrumb">FluentEngine <span>›</span> Nuance &amp; Collocations</div>
+      <div class="module-badge">MODULE 02 · LEXIS &amp; REGISTER</div>
+      <h2 class="module-title">C1/C2 Nuance &amp; Collocations <span class="ai-badge">✦ AI</span></h2>
+      <p class="module-desc">Elevate your register. AI analysis reveals the gap between proficient and truly fluent English.</p>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-track"><div class="progress-bar-fill" id="n-prog-fill" style="width:0%"></div></div>
+      <span class="progress-label" id="n-prog-label">0 / ${total}</span>
+    </div>
+    <div class="phrase-card">
+      <div class="phrase-meta"><span class="badge" id="n-cat">—</span><span class="badge badge-type" id="n-type">—</span></div>
+      <p class="exercise-prompt" id="n-prompt">—</p>
+      <div id="n-gap-view" hidden>
+        <p class="sentence-display" id="n-sentence">—</p>
+        <div class="options-grid" id="n-options"></div>
+      </div>
+      <div id="n-rephrase-view" hidden>
+        <div class="original-box" id="n-original">—</div>
+        <textarea id="n-textarea" class="rephrase-input" placeholder="Type your elevated version here… (Ctrl+Enter to submit)" rows="3" spellcheck="false"></textarea>
+        <div style="display:flex;gap:0.65rem;flex-wrap:wrap">
+          <button class="btn btn-primary" id="n-submit">Check My Answer</button>
+          <button class="btn btn-ai" id="n-ai-check">✦ Deep AI Analysis</button>
+          <button class="btn btn-record btn-sm" id="n-voice-input" title="Dictate your answer">🎤 Dictate</button>
+        </div>
+      </div>
+    </div>
+    <div class="result-panel" id="n-result" hidden>
+      <div class="feedback-badge" id="n-feedback-badge">✓</div>
+      <div class="explanation-box">
+        <p class="explanation-label">Why?</p>
+        <p id="n-explanation">—</p>
+      </div>
+      <div class="model-answer-box">
+        <p class="model-answer-label">Model Answer</p>
+        <p id="n-model-answer" class="model-answer-text">—</p>
+        <button class="btn btn-ghost btn-sm" id="n-hear">🔊 Hear it</button>
+      </div>
+      <div id="n-gemini-wrap" style="margin-top:1rem"></div>
+      <div class="result-actions" style="margin-top:1.5rem">
+        <button class="btn btn-secondary" id="n-retry">↩ Retry</button>
+        <button class="btn btn-success" id="n-next">Next Exercise →</button>
+      </div>
+    </div>`;
+
+  let current;
+  const $=id=>root.querySelector('#'+id);
+
+  function load(idx){
+    current=NUANCE_EXERCISES[idx%total];
+    store.set('nuance',{currentIndex:idx%total});
+    $('n-cat').textContent=current.category;
+    $('n-type').textContent=current.type==='fill_gap'?'Fill the Gap':'Register Elevation';
+    $('n-prompt').textContent=current.prompt;
+    $('n-result').hidden=true;
+    $('n-gemini-wrap').innerHTML='';
+    if(current.type==='fill_gap'){
+      $('n-gap-view').hidden=false; $('n-rephrase-view').hidden=true;
+      const words=current.sentence.split(' ');
+      words[current.gap_position]=`<span class="gap-placeholder">___</span>`;
+      $('n-sentence').innerHTML=words.join(' ');
+      $('n-options').innerHTML=current.options.map(o=>`<button class="option-btn" data-v="${o}">${o}</button>`).join('');
+      $('n-options').querySelectorAll('.option-btn').forEach(b=>b.disabled=false);
+    } else {
+      $('n-gap-view').hidden=true; $('n-rephrase-view').hidden=false;
+      $('n-original').textContent=current.original;
+      $('n-textarea').value='';
+      setTimeout(()=>$('n-textarea').focus(),100);
+    }
+    const prog=store.get('progress').nuance;
+    $('n-prog-fill').style.width=`${(prog.completed/total)*100}%`;
+    $('n-prog-label').textContent=`${prog.completed} / ${total}`;
+  }
+
+  function showFeedback(correct){
+    $('n-feedback-badge').textContent=correct?'✓ Correct!':'✗ Not quite';
+    $('n-feedback-badge').className='feedback-badge '+(correct?'feedback-ok':'feedback-wrong');
+    $('n-explanation').textContent=current.explanation;
+    $('n-model-answer').textContent=current.modelAnswer;
+    $('n-result').hidden=false;
+    const p=store.get('progress').nuance;
+    store.set('progress',{nuance:{...p,correct:p.correct+(correct?1:0),streak:correct?p.streak+1:0}});
+  }
+
+  function checkGap(sel){
+    const ok=sel===current.correct;
+    $('n-options').querySelectorAll('.option-btn').forEach(b=>{
+      b.disabled=true;
+      if(b.dataset.v===current.correct) b.classList.add('opt-correct');
+      if(b.dataset.v===sel&&!ok) b.classList.add('opt-wrong');
+    });
+    showFeedback(ok);
+  }
+
+  function checkRephrase(text){
+    if(!text.trim()) return;
+    const norm=s=>s.toLowerCase().replace(/[^a-z0-9\s]/g,'').trim();
+    const un=norm(text);
+    const kws=current.acceptedAnswers;
+    const matchCount=kws.filter(k=>un.includes(norm(k))).length;
+    const ok=matchCount>=Math.ceil(kws.length*0.25);
+    showFeedback(ok);
+  }
+
+  $('n-options').addEventListener('click',e=>{ const b=e.target.closest('.option-btn'); if(b&&!b.disabled) checkGap(b.dataset.v); });
+  $('n-submit').addEventListener('click',()=>checkRephrase($('n-textarea').value.trim()));
+  $('n-textarea').addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.ctrlKey){ e.preventDefault(); checkRephrase($('n-textarea').value.trim()); } });
+  $('n-hear').addEventListener('click',()=>speak(current.modelAnswer,{rate:0.82}));
+  $('n-retry').addEventListener('click',()=>load(store.get('nuance').currentIndex));
+  $('n-next').addEventListener('click',()=>{
+    const p=store.get('progress').nuance;
+    store.set('progress',{nuance:{...p,completed:p.completed+1}});
+    load((store.get('nuance').currentIndex+1)%total);
+  });
+
+  $('n-voice-input').addEventListener('click', async()=>{
+    if(!SR){ showToast('Speech recognition not supported on this browser.','err'); return; }
+    const btn=$('n-voice-input');
+    btn.classList.add('mic-btn-active'); btn.textContent='■ Stop';
+    try{
+      const {transcript}=await listen({timeout:12000});
+      if(transcript){ $('n-textarea').value=transcript; showToast('Voice captured!','ok'); }
+    }catch(e){ showToast(e.message,'err'); }
+    finally{ btn.classList.remove('mic-btn-active'); btn.innerHTML='🎤 Dictate'; }
+  });
+
+  $('n-ai-check').addEventListener('click', async()=>{
+    const text=$('n-textarea').value.trim();
+    if(!text){ showToast('Please write something first.','err'); return; }
+    const wrap=$('n-gemini-wrap');
+    wrap.innerHTML=`<div class="ai-panel"><div class="ai-panel-header"><span class="ai-panel-header-icon">✦</span> Deep AI Register Analysis</div><div class="ai-loading"><span class="think-dot"></span><span class="think-dot"></span><span class="think-dot"></span>&nbsp;Analyzing your register…</div></div>`;
+    $('n-result').hidden=false;
+    $('n-feedback-badge').textContent='⟳ Analyzing…'; $('n-feedback-badge').className='feedback-badge';
+    $('n-explanation').textContent=''; $('n-model-answer').textContent='';
+    try{
+      const r=await geminiNuanceCheck(current.original||current.sentence, text);
+      const scoreMap={'excellent':'feedback-ok','good':'feedback-ok','partial':'feedback-warn','poor':'feedback-wrong'};
+      const labelMap={excellent:'✦ Excellent!',good:'✓ Good',partial:'◑ Partial',poor:'✗ Needs Work'};
+      $('n-feedback-badge').textContent=labelMap[r.score]||r.score;
+      $('n-feedback-badge').className='feedback-badge '+(scoreMap[r.score]||'feedback-wrong');
+      $('n-explanation').textContent = safeText(r.feedback, 'Focus on elevating register and using precise academic vocabulary.');
+      const bv = r.betterVersion && r.betterVersion.length>5 && !r.betterVersion.startsWith('See') ? r.betterVersion : current.modelAnswer;
+      $('n-model-answer').textContent = bv;
+      const extra=[];
+      if(r.grammarNote&&r.grammarNote!=='None'&&r.grammarNote!=='—') extra.push(`<div class="ai-section"><div class="ai-section-title">Grammar Note</div><div class="ai-section-body">${r.grammarNote}</div></div>`);
+      if(r.vocabularyHighlight&&r.vocabularyHighlight!=='N/A'&&r.vocabularyHighlight!=='—') extra.push(`<div class="ai-section"><div class="ai-section-title">⭐ Your Best Choice</div><div class="ai-section-body" style="color:var(--amber-bright)">"${r.vocabularyHighlight}"</div></div>`);
+      wrap.innerHTML=extra.length?`<div class="ai-panel"><div class="ai-panel-header"><span class="ai-panel-header-icon">✦</span> AI Insights</div>${extra.join('')}</div>`:'';
+    }catch(e){
+      wrap.innerHTML=`<div class="ai-panel"><div class="ai-panel-header" style="color:var(--red)">AI Error</div><div class="ai-section-body">${e.message}</div></div>`;
+    }
+  });
+
+  load(0);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MODULE 3: DYNAMIC ROLEPLAY
+// ═══════════════════════════════════════════════════════════════
+function mountRoleplay(root){
+  let scenario=null, history=[], aiThinking=false;
+  root.innerHTML=`
+    <div class="module-header">
+      <div class="module-breadcrumb">FluentEngine <span>›</span> Dynamic Roleplay</div>
+      <div class="module-badge">MODULE 03 · CONVERSATIONAL FLUENCY</div>
+      <h2 class="module-title">Dynamic Roleplay <span class="ai-badge">✦ Gemini AI</span></h2>
+      <p class="module-desc">Practice real conversations with a Gemini-powered AI interlocutor. Get full fluency analysis after each session.</p>
+    </div>
+    <div class="mode-toggle" id="rp-modes">
+      <button class="mode-btn active" data-mode="solo">🤖 Solo (AI Partner)</button>
+      <button class="mode-btn" data-mode="partner">👥 Partner Mode</button>
+    </div>
+    <div id="rp-select">
+      <p class="section-label">Choose a scenario</p>
+      <div class="scenario-grid" id="rp-grid"></div>
+    </div>
+    <div id="rp-session" hidden>
+      <div class="session-header">
+        <div>
+          <span class="session-title" id="rp-title">—</span>
+          <div class="vocab-strip" id="rp-vocab"></div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="rp-end">✕ End Session</button>
+      </div>
+      <div id="rp-partner-reveal" hidden>
+        <div class="partner-cards">
+          <div class="partner-card">
+            <div class="partner-label" id="rp-lbl-a">Player A</div>
+            <button class="btn btn-ghost btn-sm" id="rp-rev-a">Tap to reveal your role</button>
+            <div class="partner-secret" id="rp-sec-a" hidden></div>
+          </div>
+          <div class="partner-card">
+            <div class="partner-label" id="rp-lbl-b">Player B</div>
+            <button class="btn btn-ghost btn-sm" id="rp-rev-b">Tap to reveal your role</button>
+            <div class="partner-secret" id="rp-sec-b" hidden></div>
+          </div>
+        </div>
+        <button class="btn btn-success" id="rp-start-convo" style="margin-top:1.1rem">▶ Start Conversation</button>
+      </div>
+      <div id="rp-chat" hidden>
+        <div class="chat-log" id="rp-log"></div>
+        <div class="chat-controls">
+          <div class="turn-indicator" id="rp-turn">Your turn</div>
+          <div class="chat-input-row">
+            <input type="text" id="rp-input" class="chat-input" placeholder="Type your line… or use the mic" autocomplete="off"/>
+            <button class="btn btn-record btn-sm" id="rp-mic" title="Hold to speak">🎤</button>
+            <button class="btn btn-primary btn-sm" id="rp-send">Send</button>
+          </div>
+          <div class="listening-indicator" id="rp-listening" hidden>
+            <div class="pulse-ring"></div>
+            <div class="waveform-bars"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
+            <span>Listening…</span>
+          </div>
+        </div>
+        <button class="btn btn-ai" id="rp-analyze" style="margin-top:1.1rem;width:100%;justify-content:center" hidden>
+          ✦ AI Fluency Analysis of This Session
+        </button>
+      </div>
+      <div id="rp-analysis-wrap"></div>
+    </div>`;
+
+  const $=id=>root.querySelector('#'+id);
+  let mode='solo';
+
+  $('rp-modes').addEventListener('click',e=>{
+    const b=e.target.closest('.mode-btn'); if(!b) return;
+    $('rp-modes').querySelectorAll('.mode-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); mode=b.dataset.mode;
+  });
+
+  $('rp-grid').innerHTML=ROLEPLAY_SCENARIOS.map(s=>`
+    <div class="scenario-card" data-id="${s.id}">
+      <div class="scenario-icon">${s.icon}</div>
+      <div>
+        <div class="scenario-name">${s.title}</div>
+        <div class="scenario-desc" style="font-size:0.75rem;color:var(--text-muted);line-height:1.4;margin-bottom:0.5rem">${s.context.substring(0,65)}…</div>
+        <div class="scenario-badges"><span class="badge badge-level">${s.difficulty}</span></div>
+      </div>
+    </div>`).join('');
+
+  $('rp-grid').addEventListener('click',e=>{ const c=e.target.closest('.scenario-card'); if(c) startSession(c.dataset.id); });
+  $('rp-rev-a').addEventListener('click',()=>toggleSecret('a'));
+  $('rp-rev-b').addEventListener('click',()=>toggleSecret('b'));
+  $('rp-start-convo').addEventListener('click',startConvo);
+  $('rp-end').addEventListener('click',endSession);
+  $('rp-send').addEventListener('click',handleSend);
+  $('rp-input').addEventListener('keydown',e=>{ if(e.key==='Enter') handleSend(); });
+  $('rp-mic').addEventListener('click',handleMic);
+
+  function startSession(id){
+    scenario=ROLEPLAY_SCENARIOS.find(s=>s.id===id)||ROLEPLAY_SCENARIOS[0];
+    history=[]; $('rp-analysis-wrap').innerHTML='';
+    $('rp-title').textContent=`${scenario.icon} ${scenario.title}`;
+    $('rp-vocab').innerHTML=scenario.vocabulary_focus.map(w=>`<span class="vocab-chip">${w}</span>`).join('');
+    $('rp-select').hidden=true; $('rp-session').hidden=false; $('rp-analyze').hidden=true;
+    if(mode==='partner'){
+      $('rp-lbl-a').textContent=scenario.partnerRoles.A.label;
+      $('rp-lbl-b').textContent=scenario.partnerRoles.B.label;
+      $('rp-sec-a').textContent=scenario.partnerRoles.A.secret_goal;
+      $('rp-sec-b').textContent=scenario.partnerRoles.B.secret_goal;
+      $('rp-sec-a').hidden=$('rp-sec-b').hidden=true;
+      $('rp-partner-reveal').hidden=false; $('rp-chat').hidden=true;
+    } else {
+      $('rp-partner-reveal').hidden=true; startConvo();
+    }
+    const p=store.get('progress').roleplay;
+    store.set('progress',{roleplay:{...p,sessions:p.sessions+1}});
+  }
+
+  function toggleSecret(pl){
+    const s=pl==='a'?$('rp-sec-a'):$('rp-sec-b');
+    const b=pl==='a'?$('rp-rev-a'):$('rp-rev-b');
+    s.hidden=!s.hidden; b.textContent=s.hidden?'Tap to reveal your role':'Hide role';
+  }
+
+  function startConvo(){
+    $('rp-partner-reveal').hidden=true; $('rp-chat').hidden=false;
+    $('rp-log').innerHTML='';
+    if(mode==='solo'){
+      appendMsg('ai', scenario.openingPrompt);
+      history.push({role:'ai',text:scenario.openingPrompt});
+      speak(scenario.openingPrompt,{rate:0.87});
+    } else {
+      appendMsg('system',`Both players read your secret roles. Player A begins the conversation.`);
+    }
+  }
+
+  function endSession(){
+    stopSpeaking();
+    $('rp-session').hidden=true; $('rp-select').hidden=false; history=[]; scenario=null;
+  }
+
+  async function handleSend(){
+    const text=$('rp-input').value.trim(); if(!text) return;
+    $('rp-input').value='';
+    await processUserTurn(text);
+  }
+
+  async function handleMic(){
+    if(!SR){ showToast('Speech recognition not supported on this browser.','err'); return; }
+    const btn=$('rp-mic');
+    if(store.get('speech').isListening){ stopListening(); btn.classList.remove('mic-btn-active'); btn.textContent='🎤'; return; }
+    btn.classList.add('mic-btn-active'); btn.textContent='■';
+    $('rp-listening').hidden=false;
+    try{
+      const {transcript}=await listen({timeout:12000});
+      $('rp-listening').hidden=true; btn.classList.remove('mic-btn-active'); btn.textContent='🎤';
+      if(transcript) await processUserTurn(transcript);
+      else showToast('No speech detected.','err');
+    }catch(e){
+      $('rp-listening').hidden=true; btn.classList.remove('mic-btn-active'); btn.textContent='🎤';
+      showToast(e.message,'err');
+    }
+  }
+
+  async function processUserTurn(text){
+    appendMsg('user',text); history.push({role:'user',text});
+    const p=store.get('progress').roleplay;
+    store.set('progress',{roleplay:{...p,totalTurns:p.totalTurns+1}});
+    if(mode==='solo') await generateAI();
+    else {
+      const t=store.get('roleplay').turn==='user'?'partner':'user';
+      store.set('roleplay',{turn:t});
+      $('rp-turn').textContent=t==='user'?"Player A's turn":"Player B's turn";
+    }
+    if(history.filter(h=>h.role==='user').length>=3) $('rp-analyze').hidden=false;
+  }
+
+  async function generateAI(){
+    if(aiThinking) return; aiThinking=true;
+    const tid='think-'+Date.now();
+    $('rp-log').insertAdjacentHTML('beforeend',`<div class="chat-msg msg-ai thinking" id="${tid}"><span class="think-dot"></span><span class="think-dot"></span><span class="think-dot"></span></div>`);
+    $('rp-log').scrollTop=$('rp-log').scrollHeight;
+    try{
+      const resp=await geminiRoleplayResponse(scenario.aiRole, history, history[history.length-1].text);
+      document.getElementById(tid)?.remove();
+      appendMsg('ai',resp); history.push({role:'ai',text:resp});
+      await speak(resp,{rate:0.87});
+    }catch(e){
+      document.getElementById(tid)?.remove();
+      appendMsg('system',`⚠ AI error: ${e.message}`);
+    }finally{ aiThinking=false; }
+  }
+
+  function appendMsg(role,text){
+    const cls=role==='user'?'msg-user':role==='ai'?'msg-ai':'msg-system';
+    const lbl=role==='user'?'You':role==='ai'?`${scenario?.icon||'🤖'} AI Partner`:'📋 System';
+    const safe=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    $('rp-log').insertAdjacentHTML('beforeend',`<div class="chat-msg ${cls}"><span class="msg-label">${lbl}</span><span class="msg-text">${safe}</span></div>`);
+    $('rp-log').scrollTop=$('rp-log').scrollHeight;
+  }
+
+  $('rp-analyze').addEventListener('click', async()=>{
+    const wrap=$('rp-analysis-wrap');
+    const turns=history.filter(h=>h.role==='user').map(h=>h.text);
+    if(!turns.length){ showToast('No turns to analyze yet.','err'); return; }
+    wrap.innerHTML=`<div class="ai-panel" style="margin-top:1.1rem"><div class="ai-panel-header"><span class="ai-panel-header-icon">✦</span> AI Fluency Analysis — ${scenario.title}</div><div class="ai-loading"><span class="think-dot"></span><span class="think-dot"></span><span class="think-dot"></span>&nbsp;Analyzing your performance…</div></div>`;
+    $('rp-analyze').disabled=true;
+    try{
+      const r=await geminiRoleplayAnalysis(scenario.title, turns);
+      if(!r) throw new Error('Could not parse AI response');
+      wrap.innerHTML=`
+        <div class="ai-panel" style="margin-top:1.1rem">
+          <div class="ai-panel-header"><span class="ai-panel-header-icon">✦</span> AI Fluency Analysis — ${scenario.title}&nbsp;<span style="margin-left:auto;font-size:1rem;color:var(--amber-bright)">${r.overallRating||'B'}</span></div>
+          <div class="ai-section">
+            <div class="ai-section-title">Performance Overview</div>
+            <div class="feedback-detail">
+              ${makeScoreBar('Fluency',r.fluencyScore||70,'fill-green')}
+              ${makeScoreBar('Vocabulary',r.vocabularyScore||65,'fill-amber')}
+              ${makeScoreBar('Persuasion',r.persuasionScore||60,'fill-blue')}
+              ${makeScoreBar('Grammar',r.grammarScore||75,'fill-purple')}
+            </div>
+          </div>
+          <div class="ai-section"><div class="ai-section-title">Fluency</div><div class="ai-section-body">${r.fluency||'—'}</div></div>
+          <div class="ai-section"><div class="ai-section-title">Vocabulary &amp; Register</div><div class="ai-section-body">${r.vocabulary||'—'}</div></div>
+          <div class="ai-section"><div class="ai-section-title">Persuasion &amp; Goal Achievement</div><div class="ai-section-body">${r.persuasion||'—'}</div></div>
+          ${r.topPhrase?`<div class="ai-section"><div class="ai-section-title">⭐ Your Best Line</div><div class="ai-section-body" style="color:var(--amber-bright);border-color:var(--amber-dim)">"${r.topPhrase}"</div></div>`:''}
+          <div class="ai-section"><div class="ai-section-title">🎯 Key Improvement</div><div class="ai-section-body" style="border-color:var(--purple-dim)">${r.improvementTip||'—'}</div></div>
+        </div>`;
+    }catch(e){
+      wrap.innerHTML=`<div class="ai-panel" style="margin-top:1.1rem"><div class="ai-panel-header" style="color:var(--red)">Analysis Error</div><div class="ai-section-body">${e.message}</div></div>`;
+    }finally{ $('rp-analyze').disabled=false; }
+  });
+
+  function makeScoreBar(label, val, fillClass){
+    const v=Math.max(0,Math.min(100,val||0));
+    return `<div class="feedback-score-row">
+      <span class="feedback-score-label">${label}</span>
+      <div class="feedback-score-bar"><div class="feedback-score-fill ${fillClass}" style="width:${v}%"></div></div>
+      <span class="feedback-score-val">${v}</span>
+    </div>`;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MODULE 4: AI QUESTION LAB (NEW)
+// ═══════════════════════════════════════════════════════════════
+function mountAIQuest(root){
+  root.innerHTML=`
+    <div class="module-header">
+      <div class="module-breadcrumb">FluentEngine <span>›</span> AI Question Lab</div>
+      <div class="module-badge">MODULE 04 · AI-GENERATED EXERCISES</div>
+      <h2 class="module-title">AI Question Lab <span class="ai-badge">✦ Live Generated</span></h2>
+      <p class="module-desc">Every exercise is freshly generated by AI based on your chosen topic, level, and exercise type.</p>
+    </div>
+    <div class="phrase-card" style="margin-bottom:1.5rem">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1.25rem" id="aq-filters-grid">
+        <div>
+          <div class="diff-label" style="margin-bottom:0.4rem">Topic</div>
+          <select id="aq-topic" class="voice-select">
+            ${QUESTION_TOPICS.map(t=>`<option value="${t}">${t}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <div class="diff-label" style="margin-bottom:0.4rem">Level</div>
+          <select id="aq-level" class="voice-select">
+            ${QUESTION_LEVELS.map(l=>`<option value="${l}">${l}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <div class="diff-label" style="margin-bottom:0.4rem">Exercise Type</div>
+          <select id="aq-type" class="voice-select">
+            ${QUESTION_TYPES.map(t=>`<option value="${t}">${t}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="controls-row" style="margin-bottom:0">
+        <button class="btn btn-primary btn-lg" id="aq-generate">✦ Generate Exercise</button>
+        <button class="btn btn-secondary" id="aq-surprise">🎲 Surprise Me</button>
+      </div>
+    </div>
+    <div id="aq-card-wrap"></div>
+    <div id="aq-answer-wrap"></div>`;
+
+  const $=id=>root.querySelector('#'+id);
+  let currentQ=null;
+
+  async function generateQuestion(topic,level,type){
+    $('aq-card-wrap').innerHTML=`<div class="ai-panel"><div class="ai-panel-header"><span class="ai-panel-header-icon">✦</span> Generating Exercise</div><div class="ai-loading"><span class="think-dot"></span><span class="think-dot"></span><span class="think-dot"></span>&nbsp;Creating a ${level} ${type} on ${topic}…</div></div>`;
+    $('aq-answer-wrap').innerHTML='';
+    try{
+      const q=await geminiGenerateQuestion(topic,level,type);
+      if(!q){ $('aq-card-wrap').innerHTML=`<div class="ai-panel"><div class="ai-panel-header" style="color:var(--red)">⚠ Generation Failed</div><div class="ai-section-body">Could not generate exercise for this combination. Try a different topic or exercise type, or click Generate again.</div></div>`; return; }
+      currentQ=q;
+      $('aq-card-wrap').innerHTML=`
+        <div class="phrase-card" style="border-color:var(--purple-dim)">
+          <div class="phrase-meta">
+            <span class="badge badge-level">${level}</span>
+            <span class="badge badge-type">${type}</span>
+            <span class="badge badge-teal">${topic}</span>
+          </div>
+          <p style="font-family:var(--font-mono);font-size:0.65rem;color:var(--purple);text-transform:uppercase;letter-spacing:0.2em;margin-bottom:0.75rem">${q.instruction||'Respond to the following:'}</p>
+          <p class="phrase-text" style="font-size:1.15rem">${(q.question||'—').replace(/```json|```/gi,'').replace(/^[{"\s]+|[}"\s]+$/g,'').trim()}</p>
+          ${q.vocabulary&&q.vocabulary.length?`<div class="tag-row">${q.vocabulary.map(w=>`<span class="vocab-chip" style="color:var(--amber-mid);border-color:var(--amber-dim)">${w}</span>`).join('')}</div>`:''}
+          <div class="tip-box" style="margin-bottom:0">
+            <span class="tip-icon">💡</span>
+            <span>${q.tips||'Use appropriate register for this level.'}</span>
+          </div>
+        </div>
+        <div class="phrase-card" style="margin-top:-0.5rem">
+          <p class="explanation-label" style="margin-bottom:0.5rem">Your Answer (voice or text)</p>
+          <textarea id="aq-user-answer" class="rephrase-input" placeholder="Type your answer here… or use voice input." rows="4" spellcheck="false"></textarea>
+          <div class="controls-row" style="margin-bottom:0">
+            <button class="btn btn-record btn-sm" id="aq-mic">🎤 Record Voice</button>
+            <button class="btn btn-ai" id="aq-feedback">✦ Get AI Feedback</button>
+            <button class="btn btn-ghost btn-sm" id="aq-show-model">See Model Answer</button>
+          </div>
+          <div id="aq-listening" hidden class="listening-indicator" style="margin-top:0.85rem;margin-bottom:0">
+            <div class="pulse-ring"></div><div class="waveform-bars"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div><span>Listening…</span>
+          </div>
+        </div>`;
+
+      root.querySelector('#aq-user-answer')?.focus();
+      root.querySelector('#aq-mic')?.addEventListener('click', async()=>{
+        if(!SR){ showToast('Speech recognition not available.','err'); return; }
+        const btn=root.querySelector('#aq-mic');
+        btn.classList.add('mic-btn-active'); btn.textContent='■ Stop';
+        root.querySelector('#aq-listening').hidden=false;
+        try{
+          const {transcript}=await listen({timeout:20000});
+          root.querySelector('#aq-listening').hidden=true;
+          if(transcript){ root.querySelector('#aq-user-answer').value=transcript; showToast('Voice captured!','ok'); }
+          else showToast('No speech detected.','err');
+        }catch(e){ showToast(e.message,'err'); }
+        finally{ btn.classList.remove('mic-btn-active'); btn.innerHTML='🎤 Record Voice'; root.querySelector('#aq-listening').hidden=true; }
+      });
+
+      root.querySelector('#aq-show-model')?.addEventListener('click',()=>{
+        if(!currentQ) return;
+        $('aq-answer-wrap').innerHTML=`
+          <div class="ai-panel" style="border-color:var(--amber-dim);background:rgba(212,168,67,0.04)">
+            <div class="ai-panel-header" style="color:var(--amber-mid)"><span>★</span> Model Answer</div>
+            <div class="ai-section"><div class="ai-section-body">${currentQ.exampleAnswer||'—'}</div></div>
+            <div class="ai-section"><div class="ai-section-title">Approach</div><div class="ai-section-body">${currentQ.expectedApproach||'—'}</div></div>
+            <div style="margin-top:0.75rem"><button class="btn btn-ghost btn-sm" onclick="window.speakModelAnswer('${(currentQ.exampleAnswer||'').replace(/'/g,"\\'")}')">🔊 Hear it</button></div>
+          </div>`;
+      });
+
+      root.querySelector('#aq-feedback')?.addEventListener('click', async()=>{
+        const userText=root.querySelector('#aq-user-answer')?.value.trim();
+        if(!userText){ showToast('Please write or record your answer first.','err'); return; }
+        const btn=root.querySelector('#aq-feedback');
+        btn.disabled=true; btn.textContent='Analyzing…';
+        $('aq-answer-wrap').innerHTML=`<div class="ai-panel"><div class="ai-panel-header"><span class="ai-panel-header-icon">✦</span> AI Feedback</div><div class="ai-loading"><span class="think-dot"></span><span class="think-dot"></span><span class="think-dot"></span>&nbsp;Evaluating your response…</div></div>`;
+        try{
+          const prompt=`You are an expert English coach evaluating a C1/C2 learner response.
+
+Exercise: ${currentQ.question}
+Expected approach: ${currentQ.expectedApproach}
+Learner level: ${level}
+Learner answer: ${userText}
+
+Respond with ONLY a JSON object. No text outside it. No markdown fences.
+Use this exact structure and fill with feedback SPECIFIC to the learner answer above:
+
+{"overallScore":72,"relevance":"The learner addressed the question directly but missed the key aspect of X.","register":"The register is appropriate for B2 but needs more hedging language for C1 level.","vocabulary":"Good use of \"collaborative\" but phrases like \"good\" are too informal for this level.","grammar":"Grammar is mostly accurate. Note the missing article before \"communication\".","strengths":["Specific strength 1 about this exact answer","Specific strength 2"],"improvements":["Specific improvement 1 with example","Specific improvement 2 with example"],"improvedVersion":"Complete rewritten version of the learner answer at ${level} level, not a comment about it"}`;
+          const raw=await geminiCall(prompt,'',{maxTokens:900, jsonMode:true});
+          let fb=extractJSON(raw);
+          if(!fb){
+            const raw2=await geminiCall(prompt,'',{maxTokens:900});
+            fb=extractJSON(raw2);
+          }
+          fb=fb||{overallScore:65,relevance:'Your answer addressed the question.',register:'The register could be more formal for this level.',vocabulary:'Vocabulary is functional. Aim for more precise C1 collocations.',grammar:'Grammar is mostly accurate. Review article usage.',strengths:['You communicated your point clearly','Content is relevant'],improvements:['Use hedging language: "one might argue", "it stands to reason"','Replace informal words with academic equivalents'],improvedVersion:userText};
+          $('aq-answer-wrap').innerHTML=`
+            <div class="ai-panel">
+              <div class="ai-panel-header"><span class="ai-panel-header-icon">✦</span> AI Feedback &nbsp;<span style="margin-left:auto;color:var(--amber-bright);font-size:1rem">${fb.overallScore||0}/100</span></div>
+              <div class="ai-section"><div class="ai-section-title">Relevance</div><div class="ai-section-body">${fb.relevance||'—'}</div></div>
+              <div class="ai-section"><div class="ai-section-title">Register</div><div class="ai-section-body">${fb.register||'—'}</div></div>
+              <div class="ai-section"><div class="ai-section-title">Vocabulary</div><div class="ai-section-body">${fb.vocabulary||'—'}</div></div>
+              <div class="ai-section"><div class="ai-section-title">Grammar</div><div class="ai-section-body">${fb.grammar||'—'}</div></div>
+              ${fb.strengths?.length?`<div class="ai-section"><div class="ai-section-title">✓ Strengths</div><div class="ai-section-body">${fb.strengths.map(s=>`• ${safeText(s,'')}`).join('<br>')}</div></div>`:''}
+              ${fb.improvements?.length?`<div class="ai-section"><div class="ai-section-title">→ Improvements</div><div class="ai-section-body">${fb.improvements.map(s=>`• ${safeText(s,'')}`).join('<br>')}</div></div>`:''}
+              ${fb.improvedVersion&&fb.improvedVersion!=='—'&&fb.improvedVersion.length>5?`<div class="ai-section"><div class="ai-section-title">✦ Improved Version</div><div class="ai-section-body" style="color:var(--amber-bright);border-color:var(--amber-dim)">${safeText(fb.improvedVersion,'')}</div></div>`:''}
+            </div>`;
+        }catch(e){
+          $('aq-answer-wrap').innerHTML=`<div class="ai-panel"><div class="ai-panel-header" style="color:var(--red)">Error</div><div class="ai-section-body">${e.message}</div></div>`;
+        } finally{ btn.disabled=false; btn.textContent='✦ Get AI Feedback'; }
+      });
+
+    }catch(e){
+      $('aq-card-wrap').innerHTML=`<div class="ai-panel"><div class="ai-panel-header" style="color:var(--red)">Generation Error</div><div class="ai-section-body">${e.message}</div></div>`;
+    }
+  }
+
+  window.speakModelAnswer = text => speak(text, {rate:0.85});
+
+  $('aq-generate').addEventListener('click',()=>{
+    const topic=$('aq-topic').value, level=$('aq-level').value, type=$('aq-type').value;
+    generateQuestion(topic,level,type);
+  });
+
+  $('aq-surprise').addEventListener('click',()=>{
+    const rand=arr=>arr[Math.floor(Math.random()*arr.length)];
+    $('aq-topic').value=rand(QUESTION_TOPICS);
+    $('aq-level').value=rand(QUESTION_LEVELS);
+    $('aq-type').value=rand(QUESTION_TYPES);
+    generateQuestion($('aq-topic').value,$('aq-level').value,$('aq-type').value);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MODULE 5: FREE WRITING COACH (NEW)
+// ═══════════════════════════════════════════════════════════════
+function mountFreewrite(root){
+  root.innerHTML=`
+    <div class="module-header">
+      <div class="module-breadcrumb">FluentEngine <span>›</span> Free Writing Coach</div>
+      <div class="module-badge">MODULE 05 · AI WRITING ANALYSIS</div>
+      <h2 class="module-title">Free Writing Coach <span class="ai-badge">✦ AI</span></h2>
+      <p class="module-desc">Write anything in English — email, essay, speech, argument — and get deep AI analysis on grammar, register, cohesion, and vocabulary.</p>
+    </div>
+    <div class="phrase-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem;flex-wrap:wrap;gap:0.5rem">
+        <div>
+          <div class="diff-label" style="margin-bottom:0.4rem">Target Register</div>
+          <select id="fw-register" class="voice-select" style="width:200px">
+            <option value="professional email">Professional Email</option>
+            <option value="academic essay">Academic Essay</option>
+            <option value="business report">Business Report</option>
+            <option value="formal speech">Formal Speech</option>
+            <option value="casual conversation">Casual Conversation</option>
+            <option value="social media post">Social Media Post</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.5rem">
+          <button class="btn btn-record btn-sm" id="fw-mic">🎤 Dictate</button>
+          <button class="btn btn-ghost btn-sm" id="fw-clear">Clear</button>
+        </div>
+      </div>
+      <textarea id="fw-text" class="rephrase-input" placeholder="Write your English text here… Minimum 30 words for best analysis. You can also dictate using the mic button." rows="8" spellcheck="false"></textarea>
+      <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+        <button class="btn btn-primary btn-lg" id="fw-analyze">✦ Analyze My Writing</button>
+        <span id="fw-wordcount" style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted)">0 words</span>
+      </div>
+      <div id="fw-listening" hidden class="listening-indicator" style="margin-top:1rem;margin-bottom:0">
+        <div class="pulse-ring"></div><div class="waveform-bars"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div><span>Dictating…</span>
+      </div>
+    </div>
+    <div id="fw-result-wrap"></div>`;
+
+  const $=id=>root.querySelector('#'+id);
+
+  $('fw-text').addEventListener('input',()=>{
+    const wc=$('fw-text').value.trim().split(/\s+/).filter(w=>w.length>0).length;
+    $('fw-wordcount').textContent=`${wc} word${wc!==1?'s':''}`;
+  });
+
+  $('fw-clear').addEventListener('click',()=>{ $('fw-text').value=''; $('fw-wordcount').textContent='0 words'; $('fw-result-wrap').innerHTML=''; });
+
+  $('fw-mic').addEventListener('click', async()=>{
+    if(!SR){ showToast('Speech recognition not supported.','err'); return; }
+    const btn=$('fw-mic');
+    btn.classList.add('mic-btn-active'); btn.textContent='■ Stop';
+    $('fw-listening').hidden=false;
+    try{
+      const {transcript}=await listen({timeout:30000});
+      $('fw-listening').hidden=true;
+      if(transcript){
+        const existing=$('fw-text').value;
+        $('fw-text').value=(existing?existing+' ':'')+transcript;
+        $('fw-text').dispatchEvent(new Event('input'));
+        showToast('Voice added!','ok');
+      }
+    }catch(e){ showToast(e.message,'err'); }
+    finally{ btn.classList.remove('mic-btn-active'); btn.innerHTML='🎤 Dictate'; $('fw-listening').hidden=true; }
+  });
+
+  $('fw-analyze').addEventListener('click', async()=>{
+    const text=$('fw-text').value.trim();
+    if(text.split(/\s+/).length<10){ showToast('Please write at least 10 words.','err'); return; }
+    const reg=$('fw-register').value;
+    const btn=$('fw-analyze');
+    btn.disabled=true; btn.textContent='Analyzing…';
+    $('fw-result-wrap').innerHTML=`<div class="ai-panel"><div class="ai-panel-header"><span class="ai-panel-header-icon">✦</span> AI Writing Analysis</div><div class="ai-loading"><span class="think-dot"></span><span class="think-dot"></span><span class="think-dot"></span>&nbsp;Analyzing your ${reg}…</div></div>`;
+    try{
+      let r=await geminiFreewritingFeedback(text,reg);
+      if(!r){ $('fw-result-wrap').innerHTML=`<div class="ai-panel"><div class="ai-panel-header" style="color:var(--red)">⚠ Analysis Failed</div><div class="ai-section-body">The AI could not parse your text. Try writing at least 20 words, then click Analyze again.</div></div>`; btn.disabled=false; btn.textContent='✦ Analyze My Writing'; return; }
+      $('fw-result-wrap').innerHTML=`
+        <div class="ai-panel">
+          <div class="ai-panel-header"><span class="ai-panel-header-icon">✦</span> Writing Analysis — ${reg.charAt(0).toUpperCase()+reg.slice(1)}</div>
+          <div class="ai-section">
+            <div class="ai-section-title">Scores</div>
+            <div class="feedback-detail">
+              ${makeBar('Overall',r.overallScore,'fill-green')}
+              ${makeBar('Grammar',r.grammarScore,'fill-purple')}
+              ${makeBar('Vocabulary',r.vocabularyScore,'fill-amber')}
+              ${makeBar('Cohesion',r.cohesionScore,'fill-blue')}
+              ${makeBar('Register',r.registerScore,'fill-green')}
+            </div>
+          </div>
+          <div class="ai-section"><div class="ai-section-title">Summary</div><div class="ai-section-body">${safeText(r.summary,'See feedback above.')}</div></div>
+          <div class="ai-section"><div class="ai-section-title">Register</div><div class="ai-section-body">${safeText(r.registerFeedback,'See summary above.')}</div></div>
+          ${r.strengths?.length?`<div class="ai-section"><div class="ai-section-title">✓ Strengths</div><div class="ai-section-body">${r.strengths.map(s=>`• ${safeText(s,'')}`).join('<br>')}</div></div>`:''}
+          ${r.improvements?.length?`<div class="ai-section"><div class="ai-section-title">→ Areas to Improve</div><div class="ai-section-body">${r.improvements.map(s=>`• ${safeText(s,'')}`).join('<br>')}</div></div>`:''}
+          ${r.keyCollocations?.length?`<div class="ai-section"><div class="ai-section-title">✦ Better Collocations</div><div class="ai-section-body">${r.keyCollocations.map(c=>`<span class="vocab-chip" style="color:var(--amber-mid);border-color:var(--amber-dim);display:inline-block;margin:0.15rem">${safeText(c,'')}</span>`).join('')}</div></div>`:''}
+          ${r.revisedVersion&&r.revisedVersion.length>10&&!r.revisedVersion.includes('could not')?`<div class="ai-section"><div class="ai-section-title">✦ Revised Version</div><div class="ai-section-body" style="color:var(--amber-bright);border-color:var(--amber-dim);font-style:italic">${safeText(r.revisedVersion,'')}</div></div>`:''}
+        </div>`;
+    }catch(e){
+      $('fw-result-wrap').innerHTML=`<div class="ai-panel"><div class="ai-panel-header" style="color:var(--red)">Analysis Error</div><div class="ai-section-body">${e.message}</div></div>`;
+    } finally{ btn.disabled=false; btn.textContent='✦ Analyze My Writing'; }
+  });
+
+  function makeBar(label,val,fillClass){
+    const v=Math.max(0,Math.min(100,val||0));
+    return `<div class="feedback-score-row">
+      <span class="feedback-score-label">${label}</span>
+      <div class="feedback-score-bar"><div class="feedback-score-fill ${fillClass}" style="width:${v}%"></div></div>
+      <span class="feedback-score-val">${v}</span>
+    </div>`;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PROGRESS SIDEBAR UPDATES
+// ═══════════════════════════════════════════════════════════════
+store.subscribe('progress',p=>{
+  const el=document.getElementById('progress-summary');
+  if(!el) return;
+  const total_accent=SHADOWING_PHRASES.length;
+  const total_nuance=NUANCE_EXERCISES.length;
+  const aStreak=p.accent.streak;
+  el.innerHTML=`
+    <div class="prog-title">Session Stats</div>
+    <div class="prog-row"><span>Accent</span><span>${p.accent.correct}/${p.accent.completed}</span></div>
+    <div class="prog-bar-mini"><div class="prog-bar-mini-fill" style="width:${total_accent?Math.round(p.accent.completed/total_accent*100):0}%"></div></div>
+    <div class="prog-row" style="margin-top:0.25rem"><span>Nuance</span><span>${p.nuance.correct}/${p.nuance.completed}</span></div>
+    <div class="prog-bar-mini"><div class="prog-bar-mini-fill" style="width:${total_nuance?Math.round(p.nuance.completed/total_nuance*100):0}%"></div></div>
+    <div class="prog-row" style="margin-top:0.25rem"><span>Roleplay</span><span>${p.roleplay.sessions} sessions</span></div>
+    <div class="prog-row" style="margin-top:0.25rem"><span>Streak</span><span>🔥 ${aStreak}</span></div>`;
+});
+
+// ═══════════════════════════════════════════════════════════════
+// SETTINGS BINDINGS
+// ═══════════════════════════════════════════════════════════════
+function bindSettings(){
+  const openBtn=document.getElementById('btn-settings');
+  const closeBtn=document.getElementById('settings-close-btn');
+  const panel=document.getElementById('settings-panel');
+  const overlay=document.getElementById('settings-overlay');
+
+  const openSettings=()=>{ panel.classList.add('panel-open'); overlay.classList.add('visible'); };
+  const closeSettings=()=>{ panel.classList.remove('panel-open'); overlay.classList.remove('visible'); };
+
+  openBtn.addEventListener('click',openSettings);
+  closeBtn.addEventListener('click',closeSettings);
+  overlay.addEventListener('click',closeSettings);
+
+  // Rate & Pitch
+  const rs=document.getElementById('setting-rate'), rv=document.getElementById('setting-rate-val');
+  rs.addEventListener('input',()=>{ _rate=parseFloat(rs.value); rv.textContent=_rate.toFixed(1); });
+
+  const ps=document.getElementById('setting-pitch'), pv=document.getElementById('setting-pitch-val');
+  ps.addEventListener('input',()=>{ _pitch=parseFloat(ps.value); pv.textContent=_pitch.toFixed(1); });
+
+  // Voice select
+  const vs=document.getElementById('setting-voice');
+  const fillVoices=()=>{
+    const voices=(synth?.getVoices()??[]).filter(v=>v.lang.startsWith('en'));
+    if(!voices.length) return;
+    vs.innerHTML=voices.map(v=>{
+      const qual=v.name.toLowerCase().includes('neural')||v.name.toLowerCase().includes('natural')||v.name.toLowerCase().includes('online')?' ★':'';
+      return `<option value="${v.name}">${v.name} (${v.lang})${qual}</option>`;
+    }).join('');
+    if(_voice) vs.value=_voice.name;
+  };
+  fillVoices();
+  if(synth) synth.onvoiceschanged=()=>{ loadPreferredVoice().then(v=>{ if(v){ document.getElementById('current-voice').textContent=v.name; } }); fillVoices(); };
+  vs.addEventListener('change',()=>{
+    const v=(synth?.getVoices()??[]).find(v=>v.name===vs.value);
+    if(v){ _voice=v; document.getElementById('current-voice').textContent=v.name; speak('Hello! This is how I sound.'); }
+  });
+
+  // Engine select
+  const es=document.getElementById('setting-engine');
+  const ei=document.getElementById('engine-info');
+  const el=document.getElementById('current-engine-label');
+  es.addEventListener('change',()=>{
+    const model=es.value;
+    store.set('settings',{engine:model});
+    const displayName=model.split('-preview')[0].replace('gemini-','gemini-');
+    el.textContent=displayName;
+    ei.innerHTML=ENGINE_INFO[model]||model;
+    showToast(`Engine set to ${displayName}`,'ok');
+  });
+
+  // API Key
+  const keyInput=document.getElementById('gemini-api-key');
+  const keyStatus=document.getElementById('gemini-key-status');
+  const keyShow=document.getElementById('api-key-show');
+  const keySave=document.getElementById('btn-save-key');
+
+  keyInput.value=GEMINI_KEY_DEFAULT;
+  keyStatus.textContent='✓ API key loaded'; keyStatus.className='api-key-status ok';
+
+  keyShow.addEventListener('click',()=>{
+    keyInput.type=keyInput.type==='password'?'text':'password';
+    keyShow.textContent=keyInput.type==='password'?'👁':'🙈';
+  });
+
+  keyInput.addEventListener('input',()=>{ keyStatus.textContent='Key modified — click Save'; keyStatus.className='api-key-status'; });
+
+  keySave.addEventListener('click',async()=>{
+    const k=keyInput.value.trim();
+    if(!k){ keyStatus.textContent='Key cannot be empty'; keyStatus.className='api-key-status err'; return; }
+    store.set('settings',{apiKey:k});
+    keyStatus.textContent='Testing key…'; keyStatus.className='api-key-status';
+    try{
+      await geminiCall('Say "OK" and nothing else.',undefined,{maxTokens:10});
+      keyStatus.textContent='✓ Key saved and verified!'; keyStatus.className='api-key-status ok';
+      showToast('API key saved!','ok');
+    }catch(e){
+      keyStatus.textContent='✗ Key test failed: '+e.message.substring(0,50); keyStatus.className='api-key-status err';
+    }
+  });
+
+  // Reset progress
+  document.getElementById('btn-reset-progress').addEventListener('click',()=>{
+    store.set('progress',{accent:{completed:0,correct:0,streak:0},nuance:{completed:0,correct:0,streak:0},roleplay:{sessions:0,totalTurns:0},global:{streak:0}});
+    showToast('Progress reset.','info');
+    closeSettings();
+  });
+
+  // Microphone permission request button
+  document.getElementById('btn-req-mic')?.addEventListener('click', async()=>{
+    const info = document.getElementById('mic-status-info');
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      stream.getTracks().forEach(t=>t.stop());
+      if(info) info.textContent = '✓ Microphone permission granted! You can now use voice features.';
+      if(info) info.style.color = 'var(--green)';
+      showToast('Microphone ready!','ok');
+    }catch(e){
+      if(info) info.textContent = 'Permission denied. Go to browser Settings > Site permissions > Microphone > Allow for this page. Then reload.';
+      if(info) info.style.color = 'var(--red)';
+      showToast('Mic denied — see instructions in Settings.','err', 6000);
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════
+// MODULE 6: PRONUNCIATION BATTLE (SPEED CHALLENGE)
+// ═══════════════════════════════════════════════════════════════
+function mountBattle(root){
+  const BATTLE_PHRASES = [
+    {text:"She sells seashells by the seashore.",level:'B2',category:'Tongue Twister'},
+    {text:"The minimal criminal tribunal was truly unintelligible.",level:'C2',category:'Academic'},
+    {text:"We regret that the preliminary report has been categorically misconstrued.",level:'C2',category:'Formal'},
+    {text:"I would wholeheartedly recommend prioritizing stakeholder engagement.",level:'C1',category:'Business'},
+    {text:"The parliamentary committee convened to scrutinize the unprecedented legislation.",level:'C2',category:'Politics'},
+    {text:"Pharmaceutical companies are accountable for demonstrably misleading advertising.",level:'C2',category:'Academic'},
+    {text:"His entrepreneurial vision galvanized the entire organization.",level:'C1',category:'Business'},
+    {text:"She meticulously corroborated every single detail of the hypothesis.",level:'C2',category:'Academic'},
+    {text:"The geopolitical turmoil precipitated a precipitous decline in consumer confidence.",level:'C2',category:'Politics'},
+    {text:"I thoroughly appreciate your perspicacious observations on this matter.",level:'C2',category:'Formal'},
+    {text:"We need to synergize our cross-functional deliverables this quarter.",level:'C1',category:'Business'},
+    {text:"Unequivocally, the data corroborates our initial hypothesis.",level:'C2',category:'Academic'},
+  ];
+
+  let battleIndex=0, battleScore=0, battleTotal=5, battleActive=false, battleTimer=null, timeLeft=0;
+
+  root.innerHTML=`
+    <div class="module-header">
+      <div class="module-breadcrumb">FluentEngine <span>›</span> Pronunciation Battle</div>
+      <div class="module-badge">MODULE 06 · SPEED CHALLENGE</div>
+      <h2 class="module-title">Pronunciation Battle <span class="ai-badge">⚡ Speed</span></h2>
+      <p class="module-desc">Race against the clock. Say each phrase before time runs out. Build speed without losing accuracy.</p>
+    </div>
+    <div id="bt-lobby">
+      <div class="phrase-card" style="text-align:center;padding:2.5rem">
+        <div style="font-size:3rem;margin-bottom:1rem">⚡</div>
+        <h3 style="font-family:var(--font-display);font-size:1.5rem;margin-bottom:0.75rem;color:var(--text-primary)">Speed Pronunciation Challenge</h3>
+        <p style="color:var(--text-secondary);margin-bottom:2rem">5 phrases · 10 seconds each · Compete for accuracy + speed</p>
+        <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+          <div style="text-align:center;background:var(--bg-elevated);border:1px solid var(--border-mid);border-radius:var(--r-lg);padding:1rem 1.5rem">
+            <div style="font-family:var(--font-mono);font-size:1.5rem;color:var(--amber-bright)">5</div>
+            <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em">Phrases</div>
+          </div>
+          <div style="text-align:center;background:var(--bg-elevated);border:1px solid var(--border-mid);border-radius:var(--r-lg);padding:1rem 1.5rem">
+            <div style="font-family:var(--font-mono);font-size:1.5rem;color:var(--amber-bright)">10s</div>
+            <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em">Per phrase</div>
+          </div>
+          <div style="text-align:center;background:var(--bg-elevated);border:1px solid var(--border-mid);border-radius:var(--r-lg);padding:1rem 1.5rem">
+            <div style="font-family:var(--font-mono);font-size:1.5rem;color:var(--amber-bright)">AI</div>
+            <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em">Scoring</div>
+          </div>
+        </div>
+        <div style="margin-top:2rem"><button class="btn btn-primary btn-lg" id="bt-start">⚡ Start Battle</button></div>
+      </div>
+    </div>
+    <div id="bt-round" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem">
+        <span style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-muted)">Round <span id="bt-round-num">1</span> / ${battleTotal}</span>
+        <div style="display:flex;align-items:center;gap:0.75rem">
+          <span style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-muted)">Score: <span id="bt-score" style="color:var(--amber-bright)">0</span></span>
+          <div id="bt-timer-wrap" style="display:flex;align-items:center;gap:0.4rem;background:var(--bg-elevated);border:1px solid var(--border-mid);border-radius:var(--r-md);padding:0.3rem 0.7rem">
+            <span style="font-size:0.8rem">⏱</span>
+            <span id="bt-timer" style="font-family:var(--font-mono);font-size:1rem;color:var(--amber-bright);min-width:1.5rem;text-align:center">10</span>
+          </div>
+        </div>
+      </div>
+      <div class="progress-bar-wrap" style="margin-bottom:1.5rem">
+        <div class="progress-bar-track"><div class="progress-bar-fill" id="bt-prog-fill" style="width:0%"></div></div>
+      </div>
+      <div class="phrase-card" id="bt-phrase-card">
+        <div class="phrase-meta"><span class="badge" id="bt-cat">—</span><span class="badge badge-level" id="bt-level">—</span></div>
+        <p class="phrase-text" id="bt-phrase-text" style="font-size:1.3rem">—</p>
+        <div id="bt-countdown-bar" style="height:4px;background:var(--amber-bright);border-radius:4px;transition:width 0.1s linear;margin-top:0.5rem"></div>
+      </div>
+      <div class="controls-row">
+        <button class="btn btn-primary" id="bt-listen-btn">▶ Listen First</button>
+        <button class="btn btn-record" id="bt-record-btn" disabled><span class="record-dot">●</span> <span id="bt-rec-lbl">Say It!</span></button>
+      </div>
+      <div class="listening-indicator" id="bt-listening" hidden>
+        <div class="pulse-ring"></div>
+        <div class="waveform-bars"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
+        <span id="bt-interim-text" style="font-family:var(--font-mono);font-size:0.78rem;color:var(--green)">Go!</span>
+      </div>
+      <div id="bt-feedback" hidden style="padding:0.85rem 1.1rem;border-radius:var(--r-lg);border:1px solid var(--border-mid);background:var(--bg-card);margin-top:0.5rem;font-family:var(--font-mono);font-size:0.85rem"></div>
+    </div>
+    <div id="bt-results" hidden>
+      <div class="result-panel" style="text-align:center">
+        <div style="font-size:3rem;margin-bottom:0.5rem" id="bt-trophy">🏆</div>
+        <div class="score-circle" id="bt-final-circle" style="margin:0 auto 1.5rem"><span class="score-value" id="bt-final-score">0</span><span class="score-unit">/ 100</span></div>
+        <h3 style="font-family:var(--font-display);font-size:1.3rem;margin-bottom:0.5rem;color:var(--text-primary)" id="bt-result-title">—</h3>
+        <p style="color:var(--text-secondary);margin-bottom:1.5rem" id="bt-result-desc">—</p>
+        <div id="bt-round-recap" style="text-align:left;margin-bottom:1.5rem"></div>
+        <div class="controls-row" style="justify-content:center">
+          <button class="btn btn-primary" id="bt-replay">⚡ Play Again</button>
+          <button class="btn btn-secondary" id="bt-back">← Back</button>
+        </div>
+      </div>
+    </div>`;
+
+  const $=id=>root.querySelector('#'+id);
+  let roundPhrases=[], roundResults=[], currentPhrase=null;
+
+  function startBattle(){
+    roundPhrases=[...BATTLE_PHRASES].sort(()=>Math.random()-0.5).slice(0,battleTotal);
+    battleIndex=0; battleScore=0; roundResults=[];
+    $('bt-lobby').hidden=true; $('bt-round').hidden=false; $('bt-results').hidden=true;
+    loadRound();
+  }
+
+  function loadRound(){
+    if(battleIndex>=battleTotal){ endBattle(); return; }
+    currentPhrase=roundPhrases[battleIndex];
+    $('bt-round-num').textContent=battleIndex+1;
+    $('bt-prog-fill').style.width=`${(battleIndex/battleTotal)*100}%`;
+    $('bt-cat').textContent=currentPhrase.category;
+    $('bt-level').textContent=currentPhrase.level;
+    $('bt-phrase-text').textContent=currentPhrase.text;
+    $('bt-feedback').hidden=true;
+    $('bt-listen-btn').disabled=false;
+    $('bt-record-btn').disabled=true;
+    $('bt-rec-lbl').textContent='Say It!';
+    $('bt-record-btn').classList.remove('btn-recording');
+    $('bt-listening').hidden=true;
+    $('bt-countdown-bar').style.width='100%';
+    $('bt-timer').textContent='10';
+    $('bt-timer').style.color='var(--amber-bright)';
+  }
+
+  $('bt-start').addEventListener('click', startBattle);
+
+  $('bt-listen-btn').addEventListener('click', async()=>{
+    $('bt-listen-btn').disabled=true;
+    await speak(currentPhrase.text,{rate:0.82});
+    $('bt-record-btn').disabled=false;
+  });
+
+  $('bt-record-btn').addEventListener('click', async()=>{
+    if(!SR){ showToast('Speech recognition not available.','err'); return; }
+    $('bt-record-btn').classList.add('btn-recording'); $('bt-rec-lbl').textContent='■ Stop';
+    $('bt-listening').hidden=false;
+    timeLeft=10;
+    clearInterval(battleTimer);
+    battleTimer=setInterval(()=>{
+      timeLeft-=0.1;
+      const pct=Math.max(0,(timeLeft/10)*100);
+      $('bt-countdown-bar').style.width=`${pct}%`;
+      $('bt-timer').textContent=Math.ceil(timeLeft);
+      if(timeLeft<=3) $('bt-timer').style.color='var(--red)';
+      if(timeLeft<=0){ clearInterval(battleTimer); try{stopListening();}catch(e){} }
+    },100);
+    try{
+      const {transcript,confidence}=await listen({
+        timeout:10000,
+        onInterim:t=>{ if(t) $('bt-interim-text').textContent=t; }
+      });
+      clearInterval(battleTimer);
+      $('bt-countdown-bar').style.width='0%';
+      $('bt-listening').hidden=true;
+      $('bt-record-btn').classList.remove('btn-recording');
+      processRound(transcript,confidence);
+    }catch(e){
+      clearInterval(battleTimer);
+      $('bt-listening').hidden=true;
+      $('bt-record-btn').classList.remove('btn-recording');
+      processRound('',0);
+    }
+  });
+
+  function processRound(transcript,confidence){
+    const diff=diffTranscripts(currentPhrase.text,transcript);
+    const accuracy=calcScore(diff,confidence);
+    const timeBonus=Math.round(Math.max(0,timeLeft/10)*20);
+    const roundPoints=Math.round(accuracy*0.8+timeBonus*0.2);
+    battleScore+=roundPoints;
+    roundResults.push({phrase:currentPhrase.text,transcript,accuracy,timeBonus,roundPoints});
+    const feedback=$('bt-feedback');
+    feedback.hidden=false;
+    const accColor=accuracy>=80?'var(--green)':accuracy>=55?'var(--amber)':'var(--red)';
+    feedback.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
+        <span style="color:${accColor}">Accuracy: ${accuracy}%</span>
+        <span style="color:var(--blue)">Time bonus: +${timeBonus}</span>
+        <span style="color:var(--amber-bright)">+${roundPoints} pts</span>
+      </div>
+      <div style="font-size:0.78rem;color:var(--text-muted)">You said: "<span style="color:var(--text-secondary)">${transcript||'(nothing detected)'}</span>"</div>`;
+    $('bt-score').textContent=battleScore;
+    battleIndex++;
+    setTimeout(()=>{ feedback.hidden=true; loadRound(); },2500);
+  }
+
+  function endBattle(){
+    $('bt-round').hidden=true; $('bt-results').hidden=false;
+    const avg=Math.round(battleScore/battleTotal);
+    $('bt-final-score').textContent=avg;
+    $('bt-final-circle').className='score-circle '+scoreClass(avg);
+    const titles=['Needs Practice','Keep Going!','Getting There!','Good Work!','Excellent!','★ Native-Level!'];
+    const idx=Math.min(5,Math.floor(avg/20));
+    $('bt-trophy').textContent=avg>=80?'🏆':avg>=60?'🥈':avg>=40?'🥉':'💪';
+    $('bt-result-title').textContent=titles[idx];
+    $('bt-result-desc').textContent=`You scored ${battleScore} total points across ${battleTotal} rounds.`;
+    $('bt-round-recap').innerHTML=roundResults.map((r,i)=>`
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0.75rem;background:var(--bg-elevated);border-radius:var(--r-md);margin-bottom:0.4rem;border:1px solid var(--border-subtle)">
+        <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted)">Round ${i+1}</span>
+        <span style="font-size:0.8rem;color:var(--text-secondary);flex:1;margin:0 0.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.phrase.substring(0,40)}…</span>
+        <span style="font-family:var(--font-mono);font-size:0.75rem;color:${r.accuracy>=70?'var(--green)':'var(--red)'}">${r.accuracy}%</span>
+      </div>`).join('');
+  }
+
+  $('bt-replay').addEventListener('click',startBattle);
+  $('bt-back').addEventListener('click',()=>{ $('bt-results').hidden=true; $('bt-lobby').hidden=false; });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MODULE 7: VOCABULARY FLASHCARDS (AI POWERED)
+// ═══════════════════════════════════════════════════════════════
+function mountVocab(root){
+  const C2_WORDS = [
+    {word:'equivocate',pos:'verb',definition:'To use ambiguous language to avoid commitment or to mislead',example:'Politicians often equivocate when pressed on controversial policies.',collocations:['equivocate on a matter','equivocate in response'],register:'Formal/Academic'},
+    {word:'perspicacious',pos:'adjective',definition:'Having a ready insight; shrewd; discerning',example:'Her perspicacious analysis cut through the complexity immediately.',collocations:['perspicacious observer','perspicacious remark'],register:'Literary/Formal'},
+    {word:'circumlocution',pos:'noun',definition:'The use of many words when fewer would do; evasive speech',example:'His circumlocution frustrated the committee seeking direct answers.',collocations:['resort to circumlocution','verbose circumlocution'],register:'Formal'},
+    {word:'pellucid',pos:'adjective',definition:'Lucidly clear in style or meaning; translucently clear',example:'Her pellucid explanation made the complex theory accessible.',collocations:['pellucid prose','pellucid argument'],register:'Literary'},
+    {word:'tendentious',pos:'adjective',definition:'Promoting a particular point of view; partisan; biased',example:'The report was criticised for its tendentious framing of the data.',collocations:['tendentious argument','tendentious reporting'],register:'Academic/Formal'},
+    {word:'inimical',pos:'adjective',definition:'Tending to obstruct or harm; hostile; adverse',example:'Such policies are inimical to the public interest.',collocations:['inimical to progress','inimical environment'],register:'Formal/Academic'},
+    {word:'ameliorate',pos:'verb',definition:'To make something bad or unsatisfactory better; to improve',example:'Several measures were introduced to ameliorate the housing crisis.',collocations:['ameliorate conditions','ameliorate suffering'],register:'Formal'},
+    {word:'perfidious',pos:'adjective',definition:'Deceitful and untrustworthy; guilty of betrayal',example:'His perfidious betrayal shocked even his closest allies.',collocations:['perfidious ally','perfidious act'],register:'Literary/Formal'},
+    {word:'sycophant',pos:'noun',definition:'A person who acts obsequiously toward someone important; a flatterer',example:'The boardroom was full of sycophants unwilling to challenge the CEO.',collocations:['surrounded by sycophants','sycophantic praise'],register:'Formal/Informal'},
+    {word:'loquacious',pos:'adjective',definition:'Tending to talk a great deal; garrulous',example:'Despite his reputation for being loquacious, his speech was surprisingly concise.',collocations:['notoriously loquacious','loquacious host'],register:'Neutral/Literary'},
+    {word:'verisimilitude',pos:'noun',definition:'The appearance of being true or real; plausibility',example:'The novel\'s historical detail gives it remarkable verisimilitude.',collocations:['convincing verisimilitude','verisimilitude of a claim'],register:'Academic/Literary'},
+    {word:'cogent',pos:'adjective',definition:'Powerfully clear and convincing; coherent and logical',example:'She made a cogent argument for restructuring the department.',collocations:['cogent argument','cogent analysis','cogent explanation'],register:'Formal/Academic'},
+    {word:'obfuscate',pos:'verb',definition:'To render obscure, unclear, or unintelligible; to confuse',example:'Legal jargon often serves to obfuscate rather than clarify.',collocations:['obfuscate the truth','deliberately obfuscate'],register:'Formal/Academic'},
+    {word:'impecunious',pos:'adjective',definition:'Having little or no money; penniless',example:'Despite his impecunious circumstances, he maintained remarkable dignity.',collocations:['impecunious student','impecunious circumstances'],register:'Formal/Literary'},
+    {word:'laconic',pos:'adjective',definition:'Using very few words; brief and concise in speech or expression',example:'His laconic response — a single nod — said everything.',collocations:['laconic response','laconic style','laconic wit'],register:'Neutral/Literary'},
+  ];
+
+  let cardIndex=0, flipped=false, known=[], unknown=[];
+
+  root.innerHTML=`
+    <div class="module-header">
+      <div class="module-breadcrumb">FluentEngine <span>›</span> C2 Vocabulary</div>
+      <div class="module-badge">MODULE 07 · C2 LEXICON</div>
+      <h2 class="module-title">C2 Vocabulary Flashcards <span class="ai-badge">✦ AI Examples</span></h2>
+      <p class="module-desc">Master advanced C2 vocabulary with definitions, collocations, and AI-generated contextual sentences.</p>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-track"><div class="progress-bar-fill" id="vf-fill" style="width:0%"></div></div>
+      <span class="progress-label" id="vf-label">0 / ${C2_WORDS.length}</span>
+      <span style="font-family:var(--font-mono);font-size:0.68rem;color:var(--green)">✓ <span id="vf-known">0</span> known</span>
+    </div>
+    <div class="phrase-card" id="vf-card" style="cursor:pointer;user-select:none;min-height:220px;display:flex;flex-direction:column;justify-content:center;transition:all 0.3s ease" onclick="root.querySelector('#vf-flip-btn').click()">
+      <div id="vf-front">
+        <div class="phrase-meta"><span class="badge badge-level" id="vf-pos">—</span><span class="badge" id="vf-register">—</span></div>
+        <p class="phrase-text" id="vf-word" style="font-size:2rem;font-family:var(--font-display);text-align:center;margin-bottom:0.5rem">—</p>
+        <p style="text-align:center;font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted)">Tap card to reveal definition</p>
+      </div>
+      <div id="vf-back" hidden>
+        <p class="explanation-label">Definition</p>
+        <p id="vf-def" style="font-size:1rem;color:var(--text-primary);margin-bottom:1rem;line-height:1.65">—</p>
+        <p class="explanation-label">Example</p>
+        <p id="vf-example" style="font-size:0.9rem;color:var(--text-secondary);font-style:italic;margin-bottom:1rem;line-height:1.6">—</p>
+        <div id="vf-collocations" style="display:flex;gap:0.35rem;flex-wrap:wrap"></div>
+      </div>
+    </div>
+    <div class="controls-row">
+      <button class="btn btn-ghost" id="vf-flip-btn">↩ Flip</button>
+      <button class="btn btn-record btn-sm" id="vf-unknown" disabled>✗ Don't know</button>
+      <button class="btn btn-success btn-sm" id="vf-known-btn" disabled>✓ I know this</button>
+      <button class="btn btn-ai btn-sm" id="vf-ai-example">✦ AI Sentence</button>
+      <button class="btn btn-primary btn-sm" id="vf-hear">🔊 Hear it</button>
+    </div>
+    <div id="vf-ai-wrap"></div>`;
+
+  // patch onclick for card
+  const card=root.querySelector('#vf-card');
+  card.onclick=null; // will bind below
+
+  const $=id=>root.querySelector('#'+id);
+
+  function loadCard(idx){
+    if(idx>=C2_WORDS.length){ showSummary(); return; }
+    const w=C2_WORDS[idx];
+    cardIndex=idx; flipped=false;
+    $('vf-word').textContent=w.word;
+    $('vf-pos').textContent=w.pos;
+    $('vf-register').textContent=w.register;
+    $('vf-def').textContent=w.definition;
+    $('vf-example').textContent=w.example;
+    $('vf-collocations').innerHTML=w.collocations.map(c=>`<span class="vocab-chip" style="color:var(--amber-mid);border-color:var(--amber-dim)">${c}</span>`).join('');
+    $('vf-front').hidden=false; $('vf-back').hidden=true;
+    $('vf-unknown').disabled=true; $('vf-known-btn').disabled=true;
+    $('vf-ai-wrap').innerHTML='';
+    $('vf-fill').style.width=`${(idx/C2_WORDS.length)*100}%`;
+    $('vf-label').textContent=`${idx} / ${C2_WORDS.length}`;
+    $('vf-known').textContent=known.length;
+  }
+
+  function flipCard(){
+    flipped=!flipped;
+    $('vf-front').hidden=flipped; $('vf-back').hidden=!flipped;
+    $('vf-unknown').disabled=!flipped; $('vf-known-btn').disabled=!flipped;
+  }
+
+  function showSummary(){
+    root.querySelector('.phrase-card').innerHTML=`
+      <div style="text-align:center;padding:1.5rem">
+        <div style="font-size:2.5rem;margin-bottom:0.75rem">🎓</div>
+        <h3 style="font-family:var(--font-display);font-size:1.3rem;margin-bottom:0.5rem;color:var(--text-primary)">Deck Complete!</h3>
+        <p style="color:var(--text-secondary);margin-bottom:1.25rem">Known: <span style="color:var(--green);font-weight:600">${known.length}</span> · To Review: <span style="color:var(--red);font-weight:600">${unknown.length}</span></p>
+        <button class="btn btn-primary" onclick="loadCard(0)">Restart Deck</button>
+      </div>`;
+  }
+
+  card.addEventListener('click', flipCard);
+  $('vf-flip-btn').addEventListener('click', flipCard);
+  $('vf-unknown').addEventListener('click',()=>{ unknown.push(C2_WORDS[cardIndex].word); loadCard(cardIndex+1); });
+  $('vf-known-btn').addEventListener('click',()=>{ known.push(C2_WORDS[cardIndex].word); loadCard(cardIndex+1); });
+  $('vf-hear').addEventListener('click',()=>{ const w=C2_WORDS[cardIndex]; speak(`${w.word}. ${w.definition}`,{rate:0.82}); });
+  $('vf-ai-example').addEventListener('click', async()=>{
+    const w=C2_WORDS[cardIndex];
+    const wrap=$('vf-ai-wrap');
+    const btn=$('vf-ai-example');
+    btn.disabled=true; btn.textContent='Generating…';
+    wrap.innerHTML=`<div class="ai-panel"><div class="ai-panel-header">✦ AI-Generated Example</div><div class="ai-loading"><span class="think-dot"></span><span class="think-dot"></span><span class="think-dot"></span></div></div>`;
+    try{
+      const sentence=await geminiCall([
+        `Write ONE original sophisticated sentence using the word "${w.word}" in a ${w.register.toLowerCase()} context.`,
+        'Show the word meaning clearly. Sound natural to a C2 native speaker.',
+        'Output ONLY the sentence. No explanation. No quotes. No preamble.'
+      ].join('\n'), '', {maxTokens:150});
+      wrap.innerHTML=`<div class="ai-panel"><div class="ai-panel-header">✦ AI-Generated Example</div><div class="ai-section-body" style="font-style:italic;color:var(--amber-bright)">"${sentence.trim()}"</div></div>`;
+    }catch(e){ wrap.innerHTML=''; }
+    finally{ btn.disabled=false; btn.textContent='✦ AI Sentence'; }
+  });
+
+  loadCard(0);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MODULE 8: CONNECTED SPEECH TRAINER
+// ═══════════════════════════════════════════════════════════════
+function mountConnected(root){
+  const CONNECTED_PATTERNS = [
+    {id:'cs_01',title:'Linking — Consonant to Vowel',rule:'When a word ends in a consonant and the next begins with a vowel, link them into one flowing sound.',original:'Pick it up.',linked:'Pic-ki-tup.',ipa:'/ˈpɪk.ɪ.tʌp/',example_full:'Could you pick it up off the table?',tip:'Think of it as one long word. No pauses between the linked sounds.',category:'Linking'},
+    {id:'cs_02',title:'Reduction — "want to" → "wanna"',rule:'In informal speech, "want to" reduces to "wanna" and "going to" reduces to "gonna".',original:'I want to go to the meeting.',linked:'I wanna go to the meeting.',ipa:'/aɪ ˈwɒnə ɡoʊ tə ðə ˈmiːtɪŋ/',example_full:'Do you want to join us later?',tip:'"Wanna" is acceptable in all informal contexts. Avoid in formal writing.',category:'Reduction'},
+    {id:'cs_03',title:'Assimilation — "d" + "y" → "dʒ"',rule:'"Would you" becomes "wouldja", "did you" becomes "didja" in fast natural speech.',original:'Did you see it?',linked:'Didja see it?',ipa:'/ˈdɪdʒə ˈsiː ɪt/',example_full:'Did you manage to finish the report?',tip:'This happens automatically in fluent speech. Practice until it feels natural.',category:'Assimilation'},
+    {id:'cs_04',title:'Elision — Dropping Sounds',rule:'In fast speech, the /t/ or /d/ between two consonants is often dropped.',original:'Last night was great.',linked:'Las\' night was great.',ipa:'/læs naɪt wəz ɡreɪt/',example_full:'Last night\'s presentation went well.',tip:'Native speakers drop these sounds naturally. Don\'t force them in fast speech.',category:'Elision'},
+    {id:'cs_05',title:'Weak Forms — "of" → /əv/ or /ə/',rule:'Function words (of, to, for, and, the) reduce dramatically in connected speech.',original:'A cup of tea.',linked:'A cup\'a tea.',ipa:'/ə ˌkʌpə ˈtiː/',example_full:'Could I have a cup of coffee please?',tip:'Stress falls on content words. Function words nearly disappear.',category:'Weak Forms'},
+    {id:'cs_06',title:'Intrusion — Inserted Sounds',rule:'A /w/, /j/, or /r/ sound is inserted between two vowels at word boundaries.',original:'Go on.',linked:'Go-won.',ipa:'/ˌɡoʊˈwɒn/',example_full:'Go on then, tell me what happened.',tip:'The inserted /w/ helps the mouth transition smoothly between the two vowel sounds.',category:'Intrusion'},
+  ];
+
+  let idx=0;
+
+  root.innerHTML=`
+    <div class="module-header">
+      <div class="module-breadcrumb">FluentEngine <span>›</span> Connected Speech</div>
+      <div class="module-badge">MODULE 08 · PHONOLOGY</div>
+      <h2 class="module-title">Connected Speech Trainer <span class="ai-badge">✦ AI</span></h2>
+      <p class="module-desc">Master the six key patterns of natural spoken English. Learn to link, reduce, and assimilate like a native.</p>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-track"><div class="progress-bar-fill" id="cs-fill" style="width:0%"></div></div>
+      <span class="progress-label" id="cs-label">1 / ${CONNECTED_PATTERNS.length}</span>
+    </div>
+    <div class="phrase-card" style="border-color:var(--blue-dim)">
+      <div class="phrase-meta">
+        <span class="badge badge-type" id="cs-cat">—</span>
+        <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--purple);background:var(--purple-glow);border:1px solid var(--purple-dim);padding:0.15rem 0.55rem;border-radius:var(--r-sm)" id="cs-title">—</span>
+      </div>
+      <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--r-md);padding:0.85rem 1.1rem;margin-bottom:1rem">
+        <p style="font-family:var(--font-mono);font-size:0.6rem;color:var(--blue);text-transform:uppercase;letter-spacing:0.2em;margin-bottom:0.35rem">Rule</p>
+        <p id="cs-rule" style="font-size:0.9rem;color:var(--text-secondary);line-height:1.6">—</p>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1rem">
+        <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--r-md);padding:0.75rem">
+          <p style="font-family:var(--font-mono);font-size:0.6rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:0.3rem">Written</p>
+          <p id="cs-original" style="font-size:1rem;color:var(--text-secondary);font-style:italic">—</p>
+        </div>
+        <div style="background:rgba(212,168,67,0.04);border:1px solid var(--amber-dim);border-radius:var(--r-md);padding:0.75rem">
+          <p style="font-family:var(--font-mono);font-size:0.6rem;color:var(--amber-mid);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:0.3rem">Connected</p>
+          <p id="cs-linked" style="font-size:1rem;color:var(--amber-bright)">—</p>
+        </div>
+      </div>
+      <div style="background:var(--bg-elevated);border-radius:var(--r-sm);padding:0.6rem 0.85rem;margin-bottom:0.85rem">
+        <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--purple);margin-right:0.5rem">IPA</span>
+        <span id="cs-ipa" style="font-family:var(--font-mono);font-size:0.9rem;color:var(--text-secondary)">—</span>
+      </div>
+      <div class="tip-box" style="margin-bottom:0">
+        <span class="tip-icon">💡</span>
+        <span id="cs-tip">—</span>
+      </div>
+    </div>
+    <div style="margin-bottom:1.25rem;background:var(--bg-card);border:1px solid var(--border-mid);border-radius:var(--r-lg);padding:1rem">
+      <p class="explanation-label" style="margin-bottom:0.5rem">In Context</p>
+      <p id="cs-context" style="font-size:1rem;color:var(--text-primary);line-height:1.65;margin-bottom:0.85rem">—</p>
+    </div>
+    <div class="controls-row">
+      <button class="btn btn-primary" id="cs-listen-connected">▶ Hear Connected</button>
+      <button class="btn btn-secondary" id="cs-listen-written">▶ Hear Written</button>
+      <button class="btn btn-record" id="cs-record"><span class="record-dot">●</span> Shadow It</button>
+      <button class="btn btn-ai btn-sm" id="cs-ai-drill">✦ AI Drill</button>
+    </div>
+    <div class="listening-indicator" id="cs-listening" hidden>
+      <div class="pulse-ring"></div><div class="waveform-bars"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
+      <span>Shadowing…</span><span class="interim-text" id="cs-interim">—</span>
+    </div>
+    <div id="cs-result-wrap"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:1.25rem">
+      <button class="btn btn-secondary" id="cs-prev">← Previous</button>
+      <button class="btn btn-success" id="cs-next">Next Pattern →</button>
+    </div>`;
+
+  const $=id=>root.querySelector('#'+id);
+
+  function loadPattern(i){
+    const p=CONNECTED_PATTERNS[i%CONNECTED_PATTERNS.length];
+    idx=i%CONNECTED_PATTERNS.length;
+    $('cs-cat').textContent=p.category;
+    $('cs-title').textContent=p.title;
+    $('cs-rule').textContent=p.rule;
+    $('cs-original').textContent=p.original;
+    $('cs-linked').textContent=p.linked;
+    $('cs-ipa').textContent=p.ipa;
+    $('cs-tip').textContent=p.tip;
+    $('cs-context').textContent=p.example_full;
+    $('cs-result-wrap').innerHTML='';
+    $('cs-listening').hidden=true;
+    $('cs-fill').style.width=`${((i+1)/CONNECTED_PATTERNS.length)*100}%`;
+    $('cs-label').textContent=`${i+1} / ${CONNECTED_PATTERNS.length}`;
+  }
+
+  $('cs-listen-connected').addEventListener('click',()=>speak(CONNECTED_PATTERNS[idx].example_full,{rate:0.8}));
+  $('cs-listen-written').addEventListener('click',()=>speak(CONNECTED_PATTERNS[idx].original,{rate:0.75}));
+  $('cs-prev').addEventListener('click',()=>loadPattern(idx>0?idx-1:CONNECTED_PATTERNS.length-1));
+  $('cs-next').addEventListener('click',()=>loadPattern(idx+1));
+
+  $('cs-record').addEventListener('click', async()=>{
+    if(!SR){ showToast('Speech recognition not available.','err'); return; }
+    const btn=$('cs-record');
+    btn.classList.add('btn-recording'); $('cs-listening').hidden=false;
+    try{
+      const {transcript,confidence}=await listen({timeout:8000,onInterim:t=>{$('cs-interim').textContent=t||'speak now…';}});
+      $('cs-listening').hidden=true; btn.classList.remove('btn-recording');
+      const p=CONNECTED_PATTERNS[idx];
+      const diff=diffTranscripts(p.example_full,transcript);
+      const score=calcScore(diff,confidence);
+      $('cs-result-wrap').innerHTML=`
+        <div class="result-panel" style="margin-top:1rem">
+          <div class="result-header">
+            <div class="score-circle ${scoreClass(score)}"><span class="score-value">${score}</span><span class="score-unit">/ 100</span></div>
+            <div>
+              <p style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);margin-bottom:0.35rem">You said</p>
+              <p style="font-size:0.95rem;color:var(--text-secondary);font-style:italic">"${transcript||'(nothing detected)'}"</p>
+            </div>
+          </div>
+          <div class="diff-output">${diff.map(t=>`<span class="diff-token ${t.status==='correct'?'tok-ok':t.status==='missing'?'tok-miss':'tok-extra'}">${t.word}</span>`).join(' ')}</div>
+        </div>`;
+    }catch(e){
+      $('cs-listening').hidden=true; btn.classList.remove('btn-recording');
+      showToast(e.message,'err');
+    }
+  });
+
+  $('cs-ai-drill').addEventListener('click', async()=>{
+    const p=CONNECTED_PATTERNS[idx];
+    const wrap=$('cs-result-wrap');
+    const btn=$('cs-ai-drill');
+    btn.disabled=true; btn.textContent='Generating…';
+    wrap.innerHTML=`<div class="ai-panel"><div class="ai-panel-header">✦ AI Drill</div><div class="ai-loading"><span class="think-dot"></span><span class="think-dot"></span><span class="think-dot"></span>&nbsp;Creating drill sentences…</div></div>`;
+    try{
+      const drill=await geminiCall([
+        `Create 3 drill sentences demonstrating "${p.title}" (${p.category}) in English connected speech.`,
+        'Each sentence: 6-10 words, common in everyday or professional contexts.',
+        'Format as a numbered list. After each sentence show the connected pronunciation in parentheses.',
+        'Example format: 1. Pick it up. (pic-ki-tup)',
+        'Output only the 3 numbered items. No preamble or explanation.'
+      ].join('\n'), '', {maxTokens:300});
+      wrap.innerHTML=`<div class="ai-panel"><div class="ai-panel-header">✦ Practice Sentences for ${p.title}</div><div class="ai-section-body" style="white-space:pre-line;line-height:2">${drill}</div></div>`;
+    }catch(e){ wrap.innerHTML=''; }
+    finally{ btn.disabled=false; btn.textContent='✦ AI Drill'; }
+  });
+
+  loadPattern(0);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BOOT — all initialization inside DOMContentLoaded
+// ═══════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', async function(){
+
+  // 1. Register ALL 8 modules before router
+  Object.assign(MODULES, {
+    battle:    mountBattle,
+    vocab:     mountVocab,
+    connected: mountConnected
+  });
+
+  // 2. Add nav links for modules 6-8
+  const nav = document.querySelector('.module-nav');
+  if(nav){
+    [{mod:'battle',icon:'⚡',label:'Pronunciation Battle',badge:'M06'},
+     {mod:'vocab', icon:'📖',label:'C2 Vocabulary Cards', badge:'M07'},
+     {mod:'connected',icon:'🔗',label:'Connected Speech',  badge:'M08'}
+    ].forEach(({mod,icon,label,badge})=>{
+      const a = document.createElement('a');
+      a.className = 'nav-link';
+      a.dataset.module = mod;
+      a.innerHTML = `<span class="nav-icon">${icon}</span><span class="nav-label">${label}</span><span class="nav-badge">${badge}</span>`;
+      nav.appendChild(a);
+    });
+  }
+
+  // 3. Speech synthesis init
+  const banner = document.getElementById('speech-warning');
+  if(!SPEECH_SUPPORTED.synthesis && banner){
+    banner.textContent = '⚠ Speech Synthesis not supported. Use Chrome or Edge for voice features.';
+    banner.hidden = false;
+    setTimeout(()=>banner.hidden=true, 6000);
+  }
+  try{
+    const v = await loadPreferredVoice();
+    if(v){ const el=document.getElementById('current-voice'); if(el) el.textContent=v.name; }
+  }catch(e){}
+
+  // 4. Settings panel bindings
+  bindSettings();
+
+  // 5. Extra settings sections
+  const settingsBody = document.querySelector('.settings-body');
+  if(settingsBody){
+    // AI Temperature
+    const tempSec = document.createElement('div');
+    tempSec.className = 'settings-section';
+    tempSec.innerHTML = `
+      <div class="settings-section-title">🎛 AI Creativity</div>
+      <div class="setting-row">
+        <span class="setting-label">Response Style</span>
+        <select id="setting-temp" class="engine-select" style="flex:1">
+          <option value="0.3">Precise — consistent, predictable</option>
+          <option value="0.7" selected>Balanced — recommended</option>
+          <option value="1.0">Creative — more varied</option>
+        </select>
+      </div>
+      <div class="engine-info">Controls AI response variety. Balanced works best for feedback.</div>`;
+    settingsBody.appendChild(tempSec);
+
+    // Export report
+    const expSec = document.createElement('div');
+    expSec.className = 'settings-section';
+    expSec.innerHTML = `<div class="settings-section-title">📋 Session Report</div>
+      <button class="btn btn-teal btn-sm" id="btn-export" style="width:100%;justify-content:center">↓ Export Session Report</button>`;
+    settingsBody.appendChild(expSec);
+    document.getElementById('btn-export')?.addEventListener('click',()=>{
+      const p = store.get('progress');
+      const txt = [
+        'FluentEngine v2.0 — Session Report',
+        `Date: ${new Date().toLocaleString()}`,
+        '',
+        '=== RESULTS ===',
+        `Accent Shadowing:  ${p.accent.correct} / ${p.accent.completed} correct`,
+        `Nuance & Collocations: ${p.nuance.correct} / ${p.nuance.completed} correct`,
+        `Roleplay sessions: ${p.roleplay.sessions}`,
+        `Best streak: 🔥 ${Math.max(p.accent.streak, p.nuance.streak)}`,
+        '',
+        '=== TIP ===',
+        'Consistency beats intensity. Practice 20 min/day for best results.',
+      ].join('\n');
+      const a = Object.assign(document.createElement('a'),{
+        href: URL.createObjectURL(new Blob([txt],{type:'text/plain'})),
+        download: `fluent-engine-${new Date().toISOString().split('T')[0]}.txt`
+      });
+      a.click();
+      showToast('Report exported!','ok');
+    });
+
+    // Keyboard hints
+    const hintSec = document.createElement('div');
+    hintSec.className = 'settings-section';
+    hintSec.innerHTML = `<div class="settings-section-title">⌨ Shortcuts</div>
+      <div class="engine-info">
+        <strong style="color:var(--amber-mid)">1–8</strong> Switch modules &nbsp;
+        <strong style="color:var(--amber-mid)">Esc</strong> Stop audio<br>
+        <strong style="color:var(--amber-mid)">Ctrl+Enter</strong> Submit text &nbsp;
+        <strong style="color:var(--amber-mid)">Swipe ←→</strong> Navigate (mobile)
+      </div>`;
+    settingsBody.appendChild(hintSec);
+  }
+
+  // 6. Router — runs after all modules are registered and nav is built
+  initRouter();
+
+  // 7. Floating AI-thinking pill
+  const pill = document.createElement('div');
+  pill.style.cssText = 'position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg-elevated);border:1px solid var(--purple-dim);border-radius:50px;padding:0.5rem 1.25rem;font-family:var(--font-mono);font-size:0.72rem;color:var(--purple);display:flex;align-items:center;gap:0.5rem;z-index:800;transition:transform 0.3s ease;pointer-events:none;box-shadow:0 4px 20px rgba(160,124,240,0.2);';
+  pill.innerHTML = '<span class="think-dot" style="background:var(--purple)"></span><span class="think-dot" style="background:var(--purple);animation-delay:0.2s"></span><span class="think-dot" style="background:var(--purple);animation-delay:0.4s"></span>&nbsp;AI is thinking…';
+  document.body.appendChild(pill);
+  store.subscribe('speech', s=>{
+    pill.style.transform = s.isAI ? 'translateX(-50%) translateY(0)' : 'translateX(-50%) translateY(80px)';
+  });
+
+  // 8. Keyboard shortcuts
+  const modOrder = ['accent','nuance','roleplay','aiquest','freewrite','battle','vocab','connected'];
+  document.addEventListener('keydown', e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return;
+    if(e.key==='Escape') stopSpeaking();
+    const n = parseInt(e.key);
+    if(n >= 1 && n <= modOrder.length) navigateTo(modOrder[n-1]);
+  });
+
+  // 9. Mobile swipe navigation
+  let swipeStartX = 0;
+  document.addEventListener('touchstart', e=>{ swipeStartX=e.touches[0].clientX; },{passive:true});
+  document.addEventListener('touchend', e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT') return;
+    const dx = e.changedTouches[0].clientX - swipeStartX;
+    if(Math.abs(dx) > 65){
+      const cur = store.get('activeModule');
+      const ci = modOrder.indexOf(cur);
+      if(dx < 0 && ci < modOrder.length-1) navigateTo(modOrder[ci+1]);
+      else if(dx > 0 && ci > 0) navigateTo(modOrder[ci-1]);
+    }
+  },{passive:true});
+
+  // 10. iOS TTS unlock (requires user gesture)
+  const iosTTSUnlock = ()=>{
+    if(synth){ const u=new SpeechSynthesisUtterance(''); u.volume=0; synth.speak(u); }
+    document.removeEventListener('touchstart', iosTTSUnlock);
+    document.removeEventListener('click', iosTTSUnlock);
+  };
+  document.addEventListener('touchstart', iosTTSUnlock, {once:true});
+  document.addEventListener('click', iosTTSUnlock, {once:true});
+
+  // 11. Smart module recommendation after 3 exercises
+  store.subscribe('progress', p=>{
+    const done = p.accent.completed + p.nuance.completed;
+    if(done === 3){
+      const msgs = [
+        '💡 Try the Speed Battle to test under pressure!',
+        '💡 Work on Connected Speech for a native sound.',
+        '💡 Explore C2 Vocabulary Cards to expand your lexicon.',
+      ];
+      showToast(msgs[Math.floor(Math.random()*msgs.length)], 'info', 5000);
+    }
+  });
+
+  // 12. Confetti for excellent scores (globally accessible)
+  window.celebrateScore = function(score){
+    if(score < 90) return;
+    if(!document.getElementById('confetti-kf')){
+      const s = document.createElement('style');
+      s.id = 'confetti-kf';
+      s.textContent = '@keyframes cf{from{transform:translateY(0) rotate(0deg);opacity:1}to{transform:translateY(110vh) rotate(720deg);opacity:0}}';
+      document.head.appendChild(s);
+    }
+    ['#f0c060','#4ecb8a','#a07cf0','#5b9bd5','#40c9d4'].forEach((color,ci)=>{
+      for(let i=0;i<6;i++){
+        const el = document.createElement('div');
+        const sz = 4 + Math.random()*8;
+        el.style.cssText = `position:fixed;z-index:9998;pointer-events:none;width:${sz}px;height:${sz}px;border-radius:${Math.random()>.5?'50%':'2px'};background:${color};left:${Math.random()*100}vw;top:-12px;animation:cf ${1.4+Math.random()*1.5}s ease-in ${Math.random()*0.6}s forwards;`;
+        document.body.appendChild(el);
+        setTimeout(()=>el.remove(), 3500);
+      }
+    });
+  };
+
+  // 13. Global unhandled promise errors
+  window.addEventListener('unhandledrejection', e=>{
+    const msg = e.reason?.message || '';
+    if(msg.includes('API')||msg.includes('key')||msg.includes('quota'))
+      showToast('AI error — verify your API key in Settings.','err');
+    else if(msg.includes('microphone')||msg.includes('denied')||msg.includes('not-allowed'))
+      showToast('Microphone blocked — allow it in your browser settings.','err');
+    e.preventDefault();
+  });
+
+  // 14. Dismiss splash screen
+  const splash = document.getElementById('splash');
+  if(splash){
+    setTimeout(()=>{
+      splash.classList.add('fade-out');
+      setTimeout(()=>{ if(splash.parentNode) splash.remove(); }, 500);
+    }, 800);
+  }
+});
+</script>
+</body>
+</html>
